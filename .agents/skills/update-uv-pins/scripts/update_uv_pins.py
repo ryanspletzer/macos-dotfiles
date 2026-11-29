@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
 """Update pinned uv and setup-uv versions in GitHub Actions workflows.
 
 Scans repos under ~/git (plus the user's home-folder repo) for workflow

@@ -48,6 +48,9 @@ Run pytest via `uv run pytest`, never bare `pytest`.
 Never invoke `python` or `python3` directly —
 run scripts with `uv run` (`uv run --script <file>` for standalone scripts,
 which carry PEP 723 inline metadata and a `uv run --script` shebang).
+The one exception is the enforcement hooks in `~/.agents/hooks`,
+which stay on `python3` because they run on every tool call
+and must keep working when uv does not.
 
 ## PowerShell module management
 

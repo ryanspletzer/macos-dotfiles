@@ -19,7 +19,7 @@ To actually update uv pins afterwards, use the `update-uv-pins` skill.
 Run the script and report the findings and summary to the user:
 
 ```bash
-python3 ~/.agents/skills/check-pinned-tools/scripts/check_pinned_tools.py
+uv run --script ~/.agents/skills/check-pinned-tools/scripts/check_pinned_tools.py
 ```
 
 ## What it checks

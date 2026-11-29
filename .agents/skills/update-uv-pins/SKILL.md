@@ -17,7 +17,7 @@ Just run the script and report its output.
 1. Run the script:
 
    ```sh
-   python3 ~/.agents/skills/update-uv-pins/scripts/update_uv_pins.py
+   uv run --script ~/.agents/skills/update-uv-pins/scripts/update_uv_pins.py
    ```
 
 2. Report the result to the user:

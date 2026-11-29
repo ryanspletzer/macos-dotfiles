@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
 """Deterministically triage open Dependabot pull requests for mergeability.
 
 Queries the GitHub GraphQL API (via the `gh` CLI) for every open Dependabot
@@ -338,7 +342,7 @@ def print_human_report(reports: list[dict[str, Any]], owner: str) -> None:
             "repo's allowed merge method, run the merge-dependabot-prs skill:"
         )
         print(
-            "  python3 ~/.agents/skills/merge-dependabot-prs/scripts/"
+            "  uv run --script ~/.agents/skills/merge-dependabot-prs/scripts/"
             "merge_dependabot_prs.py"
         )
 
