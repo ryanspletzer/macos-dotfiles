@@ -18,7 +18,7 @@ Just run the script and report its output.
 1. Run the script:
 
    ```sh
-   python3 ~/.agents/skills/sync-dev-machine-packages/scripts/sync_packages.py
+   uv run --script ~/.agents/skills/sync-dev-machine-packages/scripts/sync_packages.py
    ```
 
 2. Report the result to the user:

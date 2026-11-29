@@ -23,7 +23,7 @@ so a project is refreshed only when that skill would report it as
 1. Run the script:
 
    ```sh
-   python3 ~/.agents/skills/refresh-uv-locks/scripts/refresh_uv_locks.py
+   uv run --script ~/.agents/skills/refresh-uv-locks/scripts/refresh_uv_locks.py
    ```
 
 2. Report the result to the user:

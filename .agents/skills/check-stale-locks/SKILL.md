@@ -21,7 +21,7 @@ use the `refresh-uv-locks` skill.
 Run the script and report the findings and summary to the user:
 
 ```bash
-python3 ~/.agents/skills/check-stale-locks/scripts/check_stale_locks.py
+uv run --script ~/.agents/skills/check-stale-locks/scripts/check_stale_locks.py
 ```
 
 ## What it checks

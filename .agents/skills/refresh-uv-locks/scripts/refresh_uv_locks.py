@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
 """Refresh stale uv.lock files in local repo clones and open one PR per repo.
 
 Reuses the deterministic discovery and classification from the sibling

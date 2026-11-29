@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
 """Find pinned tool versions in local repo clones and check them for staleness.
 
 Scans every repo under a git root (plus the user's home-folder repo) for

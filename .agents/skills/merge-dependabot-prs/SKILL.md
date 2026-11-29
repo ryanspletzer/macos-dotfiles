@@ -22,7 +22,7 @@ Every other verdict is skipped and listed with its reason.
 1. Run the script and report the per-PR outcomes and summary:
 
    ```bash
-   python3 ~/.agents/skills/merge-dependabot-prs/scripts/merge_dependabot_prs.py
+   uv run --script ~/.agents/skills/merge-dependabot-prs/scripts/merge_dependabot_prs.py
    ```
 
 2. If any PR reports `FAILED`, relay the error text verbatim.

@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
 """Sync locally installed packages into dev-machine-setup's macOS vars file.
 
 Collects installed Homebrew taps/casks/formulae (leaf formulae only --

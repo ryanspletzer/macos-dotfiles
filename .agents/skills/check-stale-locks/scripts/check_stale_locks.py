@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
 """Find uv.lock files in local repo clones and report what an upgrade would move.
 
 Scans every repo under a git root (plus the user's home-folder repo) for
@@ -722,7 +726,7 @@ def print_human_report(
         "This script changes nothing. To refresh the stale locks and open "
         "one PR per repo, run the refresh-uv-locks skill:"
     )
-    print("  python3 ~/.agents/skills/refresh-uv-locks/scripts/refresh_uv_locks.py")
+    print("  uv run --script ~/.agents/skills/refresh-uv-locks/scripts/refresh_uv_locks.py")
 
 
 # --- Main scan ---------------------------------------------------------------

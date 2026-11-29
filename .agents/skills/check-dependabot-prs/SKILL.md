@@ -19,7 +19,7 @@ The script never merges anything — it only inspects and reports.
 Run the script and report the results table and summary to the user:
 
 ```bash
-python3 ~/.agents/skills/check-dependabot-prs/scripts/check_dependabot_prs.py
+uv run --script ~/.agents/skills/check-dependabot-prs/scripts/check_dependabot_prs.py
 ```
 
 ## Options
