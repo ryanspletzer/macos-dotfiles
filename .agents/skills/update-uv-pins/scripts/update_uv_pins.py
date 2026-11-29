@@ -3,12 +3,13 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""Update pinned uv and setup-uv versions in GitHub Actions workflows.
+"""Update pinned uv and setup-uv versions in workflows and Dockerfiles.
 
 Scans repos under ~/git (plus the user's home-folder repo) for workflow
 files that pin astral-sh/setup-uv (the action's sha pin and/or its
-`version:` input) or set a UV_VERSION env var, resolves the latest uv and
-setup-uv releases via `gh api`, and rewrites any stale pins in place.
+`version:` input) or set a UV_VERSION env var, and for tracked Dockerfiles
+that pull the `ghcr.io/astral-sh/uv:X.Y.Z` image. Resolves the latest uv
+and setup-uv releases via `gh api` and rewrites any stale pins in place.
 With no flags it opens one PR per changed repo.
 
 Usage:
@@ -34,6 +35,13 @@ UV_VERSION_RE = re.compile(
 )
 WITH_VERSION_RE = re.compile(
     r'^(\s*version:\s*["\']?)(\d+\.\d+\.\d+)(["\']?\s*(?:#.*)?)$'
+)
+# The uv container image, e.g. `COPY --from=ghcr.io/astral-sh/uv:0.11.32 ...`.
+# A variant suffix (`-alpine`) is kept; a digest-pinned image (`@sha256:`) is
+# left alone, because the digest cannot be recomputed here.
+UV_IMAGE = "ghcr.io/astral-sh/uv:"
+UV_IMAGE_RE = re.compile(
+    r"(ghcr\.io/astral-sh/uv:)(\d+\.\d+\.\d+)(?![\w.-]*@sha256:)"
 )
 
 
@@ -120,6 +128,12 @@ def rewrite(text, uv_version, action_sha, action_tag):
                 new_lines.append(line)
                 continue
 
+        if UV_IMAGE in line and not line.lstrip().startswith("#"):
+            for m in UV_IMAGE_RE.finditer(line):
+                if m.group(2) != uv_version:
+                    changes.append(f"uv image {m.group(2)} -> {uv_version}")
+            line = UV_IMAGE_RE.sub(rf"\g<1>{uv_version}", line)
+
         new_lines.append(line)
 
     new_text = "\n".join(new_lines)
@@ -144,8 +158,37 @@ def _pinned_workflows(repo):
     ]
 
 
+def _is_dockerfile(name):
+    """True for Dockerfile, Dockerfile.dev, api.Dockerfile, Containerfile."""
+    base = name.rsplit("/", 1)[-1]
+    return (
+        base.startswith(("Dockerfile", "Containerfile"))
+        or base.endswith(".Dockerfile")
+    )
+
+
+def _pinned_dockerfiles(repo):
+    """Tracked Dockerfiles under `repo` that pull the uv image by version."""
+    try:
+        tracked = git(repo, "ls-files").splitlines()
+    except subprocess.CalledProcessError:
+        return []
+    matched = []
+    for rel in sorted(tracked):
+        if not _is_dockerfile(rel):
+            continue
+        path = repo / rel
+        try:
+            text = path.read_text()
+        except (OSError, UnicodeDecodeError):
+            continue
+        if UV_IMAGE_RE.search(text):
+            matched.append(path)
+    return matched
+
+
 def discover_files(git_root, include_home):
-    """List (label, repo, [workflow files]) for repos with uv/setup-uv pins.
+    """List (label, repo, [files]) for repos with uv/setup-uv pins.
 
     `label` is the directory name, or "home" for the home-folder repo,
     which is listed first when `include_home` is set.
@@ -161,7 +204,7 @@ def discover_files(git_root, include_home):
     for label, repo in candidates:
         if not (repo / ".git").exists():
             continue
-        matched = _pinned_workflows(repo)
+        matched = _pinned_workflows(repo) + _pinned_dockerfiles(repo)
         if matched:
             results.append((label, repo, matched))
     return results
@@ -256,7 +299,11 @@ def make_pr(label, repo, files, uv_version, action_sha, action_tag):
             parts.append(f"uv to {uv_version}")
         if any(c.startswith("setup-uv ") for c in all_changes):
             parts.append(f"setup-uv to {action_tag}")
-        msg = "ci: update " + " and ".join(parts)
+        # `ci` when only workflows changed; `chore` once a Dockerfile is in it.
+        only_workflows = all(
+            ".github/workflows/" in f.as_posix() for f in changed
+        )
+        msg = ("ci" if only_workflows else "chore") + ": update " + " and ".join(parts)
 
         git(repo, "commit", "-m", msg)
         git(repo, "push", "-u", "origin", branch)
