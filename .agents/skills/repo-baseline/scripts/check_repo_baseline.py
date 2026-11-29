@@ -23,6 +23,12 @@ Tiers:
   gated  public repo, or any file under .github/workflows
   light  everything else (only the all-tier checks apply)
 
+Notes (printed as `note: ...`, never counted as drift):
+  - a finding excepted under `## House-rule exceptions` in the repo's
+    AGENTS.md (matched on the backticked terms in that section)
+  - rulesets unavailable on the account's plan (private repo, GitHub Free)
+  - an empty repo (no files on the default branch)
+
 Exit codes: 0 no drift, 1 drift found, 2 usage or gh errors.
 """
 
@@ -51,6 +57,12 @@ REQUIRED_ROOT_FILES = [
 FORBIDDEN_ROOT_FILES = ["CLAUDE.md"]
 
 HTTP_STATUS_RE = re.compile(r"HTTP (\d{3})")
+NOTE_PREFIX = "note: "
+EMPTY_TREE_SHA = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+EXCEPTIONS_HEADING_RE = re.compile(
+    r"^##\s+House-rule exceptions\s*$", re.IGNORECASE | re.MULTILINE
+)
+BACKTICK_RE = re.compile(r"`([^`\n]+)`")
 
 
 class GhError(Exception):
@@ -160,13 +172,24 @@ def covers_branch(rs: dict[str, Any], branch: str) -> bool:
 
 
 def check_rulesets(
-    owner: str, name: str, branch: str, template: dict[str, Any]
+    owner: str,
+    name: str,
+    branch: str,
+    template: dict[str, Any],
+    private: bool = False,
 ) -> list[str]:
     """Check 4: protect-main ruleset, union of rule types, no classic protection."""
     msgs: list[str] = []
     try:
         listing = gh_json(f"repos/{owner}/{name}/rulesets") or []
     except GhError as err:
+        if private and err.status == 403 and "upgrade to" in str(err).lower():
+            # GitHub Free offers neither rulesets nor classic protection on
+            # private repos; the baseline carves this case out.
+            return [
+                f"{NOTE_PREFIX}rulesets not available on this plan "
+                "(private repo); ruleset checks skipped"
+            ]
         return [f"could not read rulesets ({describe(err)})"]
 
     details: list[dict[str, Any]] = []
@@ -330,6 +353,42 @@ def check_public(
     return msgs
 
 
+# --- Exceptions and notes ----------------------------------------------------
+
+
+def exception_terms(agents_md: str) -> list[str]:
+    """Backticked terms under `## House-rule exceptions` in an AGENTS.md."""
+    m = EXCEPTIONS_HEADING_RE.search(agents_md)
+    if not m:
+        return []
+    section = agents_md[m.end():]
+    nxt = re.search(r"^#{1,2}\s", section, re.MULTILINE)
+    if nxt:
+        section = section[: nxt.start()]
+    return [t.strip() for t in BACKTICK_RE.findall(section) if len(t.strip()) >= 4]
+
+
+def apply_exceptions(findings: list[str], terms: list[str]) -> list[str]:
+    """Turn findings that mention an excepted term into notes."""
+    out = []
+    for finding in findings:
+        if not finding.startswith(NOTE_PREFIX) and any(t in finding for t in terms):
+            out.append(f"{NOTE_PREFIX}excepted in AGENTS.md: {finding}")
+        else:
+            out.append(finding)
+    return out
+
+
+def is_empty_repo(owner: str, name: str, branch: str) -> bool:
+    """True if the default branch's head commit has the empty tree."""
+    try:
+        info = gh_json(f"repos/{owner}/{name}/branches/{branch}")
+    except GhError:
+        return False
+    sha = (((info or {}).get("commit") or {}).get("commit") or {}).get("tree", {})
+    return sha.get("sha") == EMPTY_TREE_SHA
+
+
 # --- Per-repo scan -----------------------------------------------------------
 
 
@@ -373,15 +432,32 @@ def scan_repo(
             findings.append("file tree truncated; file checks may be incomplete")
         findings += check_root_files(paths)
     except GhError as err:
-        findings.append(f"could not read file tree ({describe(err)})")
+        if err.status in (404, 409) and is_empty_repo(owner, name, branch):
+            findings.append(
+                f"{NOTE_PREFIX}empty repo (no files on {branch}); "
+                "file checks skipped"
+            )
+        else:
+            findings.append(f"could not read file tree ({describe(err)})")
 
     if tier == "gated":
-        findings += check_rulesets(owner, name, branch, ruleset)
+        findings += check_rulesets(
+            owner, name, branch, ruleset, private=not is_public
+        )
         if paths:
             findings += check_dependabot(owner, name, paths)
         findings += check_actions_permissions(owner, name)
     if is_public:
         findings += check_public(owner, name, repo, paths, security)
+
+    if "AGENTS.md" in paths and any(
+        not f.startswith(NOTE_PREFIX) for f in findings
+    ):
+        try:
+            text = gh_get(f"repos/{owner}/{name}/contents/AGENTS.md", raw=True)
+            findings = apply_exceptions(findings, exception_terms(text))
+        except GhError as err:
+            findings.append(f"could not read AGENTS.md ({describe(err)})")
     return tier, findings
 
 
@@ -476,13 +552,14 @@ def main() -> None:
             total += 1
             continue
         tier, findings = scan_repo(owner, full, settings, security, ruleset)
-        if not findings:
+        drift = [f for f in findings if not f.startswith(NOTE_PREFIX)]
+        if not drift:
             print(f"{repo['name']}: [{tier}] OK")
-            continue
-        drifted += 1
-        total += len(findings)
         for finding in findings:
             print(f"{repo['name']}: [{tier}] {finding}")
+        if drift:
+            drifted += 1
+            total += len(drift)
 
     print()
     print(

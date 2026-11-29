@@ -19,6 +19,8 @@ Read only the reference file the task needs.
 | Light | Private repos without workflows | Repo settings and standard files only; direct pushes to `main` are allowed |
 
 A light repo becomes gated the moment it goes public or gains a workflow.
+A private gated repo skips the ruleset while the account is on GitHub Free,
+which offers no rulesets on private repos; everything else in the gated tier still applies.
 
 ## References
 
@@ -41,6 +43,8 @@ uv run --script ~/.agents/skills/repo-baseline/scripts/check_repo_baseline.py
 
 Pass `--repo NAME` (repeatable) to limit the scope,
 and `--since-days N` to change the activity window (default 365).
+Lines marked `note:` are not drift:
+they cover recorded exceptions, the private-repo ruleset carve-out, and empty repos.
 
 ## Applying the baseline
 
@@ -58,3 +62,7 @@ Follow the upstream project's branch, commit, and merge conventions.
 A repo opts out of a rule by listing it under a `## House-rule exceptions` heading in its `AGENTS.md`,
 with the rule, the reason, and the date.
 An exception that is not written there is drift.
+Name the excepted file or setting in backticks, exactly as the checker prints it
+(for example `.editorconfig`):
+the checker matches findings against the backticked terms in that section
+and reports matches as notes instead of drift.

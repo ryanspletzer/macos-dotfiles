@@ -50,6 +50,6 @@ everything else out of git.
 
 ## House-rule exceptions
 
-- No `.editorconfig` at the repo root:
+- No `.editorconfig` at the repo root (2026-11-29):
   the root is `~`, so it would apply to every project under the home folder
   that lacks its own `root = true` file.

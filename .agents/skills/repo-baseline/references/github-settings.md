@@ -37,6 +37,9 @@ The template requires a single check named `CI Summary`;
 replace the list with the repo's real check names when the repo has no aggregate job
 (see `ci-and-releases.md`).
 Use rulesets, never classic branch protection.
+Private repos are carved out while the account is on GitHub Free:
+the API answers 403 for rulesets there, so the repo keeps the rest of the gated tier without one.
+Add `protect-main` as soon as the repo goes public or the plan changes.
 Fold any older second ruleset (for example one named `main`) into `protect-main`.
 
 Create with:
