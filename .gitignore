@@ -136,8 +136,11 @@ __pycache__/
 !/.zshrc
 !/.npmrc
 !/bunfig.toml
+!/LICENSE
 !/Makefile
 !/AGENTS.md
+!/README.md
+!/SECURITY.md
 !/git
 /git/*
 !/git/AGENTS.md

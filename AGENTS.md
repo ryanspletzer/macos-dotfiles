@@ -47,3 +47,9 @@ everything else out of git.
 - For detailed reference on all tracked configs (shell, git, tmux, nvim,
   VS Code, Zed, PowerShell, dev environment), invoke the
   `/dotfiles-reference` skill.
+
+## House-rule exceptions
+
+- No `.editorconfig` at the repo root:
+  the root is `~`, so it would apply to every project under the home folder
+  that lacks its own `root = true` file.
