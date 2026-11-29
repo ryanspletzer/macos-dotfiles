@@ -18,6 +18,7 @@
 	program = /opt/homebrew/bin/gpg
 [commit]
 	gpgsign = true
+	template = ~/.gitmessage
 [tag]
 	gpgsign = true
 [credential]

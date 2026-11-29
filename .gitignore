@@ -111,6 +111,7 @@ __pycache__/
 !/.gitconfig.local.example
 !/.github
 !/.gitignore
+!/.gitmessage
 !/.hushlogin
 !/.local
 /.local/*
