@@ -33,6 +33,15 @@ In forks and clones of other people's repos, follow that project's conventions i
 - **Repo setup:** when creating a repo, or changing repo settings, rulesets, standard files,
   CI layout, or releases, follow the `repo-baseline` skill.
 
+## Code
+
+Language and tooling house rules (Python, TypeScript, shell, PowerShell, C#, YAML)
+live in the `code-baseline` skill;
+follow it when starting a project, adding tooling or CI checks, or writing scripts.
+Two rules apply everywhere:
+run a repo's lint, format, and test commands as its `AGENTS.md` names them,
+and never bypass the three-day dependency cool-down.
+
 ## Python packaging
 
 Never use bare `pip install` or `pip3 install` —
