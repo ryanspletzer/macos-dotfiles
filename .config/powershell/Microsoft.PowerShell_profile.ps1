@@ -1,9 +1,5 @@
 $env:GPG_TTY=$(tty)
 
-# Autodesk Artifactory npm token (from Keychain)
-$npmToken = security find-generic-password -s npm-autodesk-token -w 2>$null
-if ($npmToken) { $env:NPM_AUTODESK_TOKEN = $npmToken }
-
 # ngrok auth token (from Keychain)
 $ngrokToken = security find-generic-password -s ngrok -a authtoken -w 2>$null
 if ($ngrokToken) { $env:NGROK_AUTHTOKEN = $ngrokToken }

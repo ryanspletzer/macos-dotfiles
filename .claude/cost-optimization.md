@@ -3,8 +3,7 @@
 A human-facing reference (intentionally **not** loaded into context via `CLAUDE.md` or `AGENTS.md`,
 so it costs zero tokens per session).
 Optimize for **tokens processed per unit of work** —
-this stretches the personal Max plan's usage limits **and**
-lowers consumption spend on work API/Enterprise at the same time.
+this stretches the Max plan's usage limits.
 
 **On drift:** this file mixes two kinds of content —
 durable policy/rubrics (how to think about the dials) and current configuration state
@@ -200,16 +199,6 @@ Check which LSP plugins are enabled in the current project:
 ```sh
 jq -r '.enabledPlugins | to_entries[] | select(.value) | select(.key | endswith("-lsp")) | .key' .claude/settings.json
 ```
-
-## Work / Enterprise portability
-
-Replicate the same patterns on the work machine (separate config):
-
-- `settings.json` `"model": "sonnet"` default — same field, versioned.
-- `CLAUDE_CODE_SUBAGENT_MODEL` ceiling for CI / headless runs.
-- Prefer CLI tools (`gh`, `aws`, `gcloud`, `sentry-cli`) over MCP servers where possible —
-  MCP tool defs are deferred but CLIs add no per-tool context tax at all.
-- Be aware of org-level TPM/RPM rate-limit recommendations under Enterprise.
 
 ## Output & context hygiene
 

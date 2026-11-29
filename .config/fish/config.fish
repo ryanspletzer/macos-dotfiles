@@ -11,11 +11,6 @@ set -gx BUN_INSTALL "$HOME/.bun"
 fish_add_path --global $BUN_INSTALL/bin
 export GPG_TTY=$(tty)
 
-# Autodesk Artifactory npm token (from Keychain)
-set -l _npm_token (security find-generic-password \
-  -s npm-autodesk-token -w 2>/dev/null)
-and set -gx NPM_AUTODESK_TOKEN $_npm_token
-
 # ngrok auth token (from Keychain)
 set -l _ngrok_token (security find-generic-password \
   -s ngrok -a authtoken -w 2>/dev/null)
