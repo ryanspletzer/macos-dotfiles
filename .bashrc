@@ -1,11 +1,6 @@
 GPG_TTY=$(tty)
 export GPG_TTY
 
-# Autodesk Artifactory npm token (from Keychain)
-NPM_AUTODESK_TOKEN="$(security find-generic-password \
-  -s npm-autodesk-token -w 2>/dev/null)" && \
-  export NPM_AUTODESK_TOKEN
-
 # ngrok auth token (from Keychain)
 NGROK_AUTHTOKEN="$(security find-generic-password \
   -s ngrok -a authtoken -w 2>/dev/null)" && \
