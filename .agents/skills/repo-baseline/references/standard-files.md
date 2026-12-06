@@ -39,8 +39,9 @@ Every public repo falls into one of three classes.
 | Closed | Public for reference only | The restriction above, plus `.github/workflows/close-outside-contributions.yml` |
 
 - Copy the workflow from `assets/close-outside-contributions.yml` without changes.
-  It comments on, closes, and locks any issue or pull request
+  It comments on, closes, and locks any issue
   whose author is not the owner, a collaborator, or a bot.
+  Outside pull requests never reach it; the repo setting blocks them.
 - Issues stay enabled in every class, so Ryan can still file his own.
 - The pull request restriction is a repo setting; see `github-settings.md`.
 - A closed or issues-only repo says so in its `README.md` and carries no `CONTRIBUTING.md`.
