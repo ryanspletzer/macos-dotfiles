@@ -23,6 +23,16 @@ Apply with:
 gh api -X PATCH "repos/OWNER/REPO" --input ~/.agents/skills/repo-baseline/assets/repo-settings.json
 ```
 
+## Pull request access (closed and issues-only repos)
+
+The contribution classes are defined in `standard-files.md`.
+Closed and issues-only repos restrict pull request creation to collaborators:
+Settings, General, Features, Pull requests, "Collaborators only"
+(`pull_request_creation_policy` in the REST API).
+Never disable pull requests outright; Ryan's own changes go through them.
+There is no matching setting for issues,
+which is why closed repos carry the auto-close workflow.
+
 ## Ruleset (gated tier)
 
 One ruleset named `protect-main`, defined in `assets/protect-main.ruleset.json`.

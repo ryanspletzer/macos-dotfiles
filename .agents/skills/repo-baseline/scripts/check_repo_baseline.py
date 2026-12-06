@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import hashlib
 import json
 import re
 import subprocess
@@ -55,6 +56,8 @@ REQUIRED_ROOT_FILES = [
     ".vscode/extensions.json",
 ]
 FORBIDDEN_ROOT_FILES = ["CLAUDE.md"]
+CLOSE_WORKFLOW_ASSET = "close-outside-contributions.yml"
+CLOSE_WORKFLOW_PATH = f".github/workflows/{CLOSE_WORKFLOW_ASSET}"
 
 HTTP_STATUS_RE = re.compile(r"HTTP (\d{3})")
 NOTE_PREFIX = "note: "
@@ -353,6 +356,46 @@ def check_public(
     return msgs
 
 
+def git_blob_sha(data: bytes) -> str:
+    """The SHA-1 git assigns to a blob with this content."""
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def check_contribution_policy(
+    repo: dict[str, Any], blobs: dict[str, str]
+) -> list[str]:
+    """Check 11: a repo closed to outside contributions is consistently so.
+
+    A repo is closed when it carries the auto-close workflow or restricts
+    pull request creation. Such a repo has no CONTRIBUTING file, and its
+    workflow is an unmodified copy of the baseline asset.
+    """
+    msgs: list[str] = []
+    has_workflow = CLOSE_WORKFLOW_PATH in blobs
+    restricted = (
+        repo.get("pull_request_creation_policy", "all") != "all"
+        or repo.get("has_pull_requests") is False
+    )
+    if has_workflow or restricted:
+        for path in sorted(blobs):
+            if path.rsplit("/", 1)[-1].lower().startswith("contributing"):
+                msgs.append(
+                    f"{path} present, but the repo is closed to outside "
+                    "contributions"
+                )
+    if has_workflow:
+        try:
+            want = git_blob_sha((ASSETS_DIR / CLOSE_WORKFLOW_ASSET).read_bytes())
+        except OSError as err:
+            msgs.append(f"could not read asset {CLOSE_WORKFLOW_ASSET} ({err})")
+        else:
+            if blobs[CLOSE_WORKFLOW_PATH] != want:
+                msgs.append(
+                    f"{CLOSE_WORKFLOW_PATH} differs from the baseline asset"
+                )
+    return msgs
+
+
 # --- Exceptions and notes ----------------------------------------------------
 
 
@@ -425,9 +468,11 @@ def scan_repo(
     branch = repo.get("default_branch") or "main"
 
     paths: set[str] = set()
+    blobs: dict[str, str] = {}
     try:
         tree = gh_json(f"repos/{owner}/{name}/git/trees/{branch}?recursive=1")
-        paths = {e["path"] for e in tree.get("tree", [])}
+        blobs = {e["path"]: e.get("sha", "") for e in tree.get("tree", [])}
+        paths = set(blobs)
         if tree.get("truncated"):
             findings.append("file tree truncated; file checks may be incomplete")
         findings += check_root_files(paths)
@@ -449,6 +494,7 @@ def scan_repo(
         findings += check_actions_permissions(owner, name)
     if is_public:
         findings += check_public(owner, name, repo, paths, security)
+        findings += check_contribution_policy(repo, blobs)
 
     if "AGENTS.md" in paths and any(
         not f.startswith(NOTE_PREFIX) for f in findings

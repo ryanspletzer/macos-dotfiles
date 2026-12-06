@@ -46,3 +46,10 @@ make secrets  # betterleaks scan of git history (skipped if not installed)
 ## Agents
 
 See `AGENTS.md` for repository notes aimed at coding agents.
+
+## Contributing
+
+This repository is public for reference only.
+It does not accept outside issues or pull requests;
+a workflow closes them automatically.
+Feel free to fork it.
