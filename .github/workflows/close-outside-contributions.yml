@@ -1,0 +1,42 @@
+name: Close outside contributions
+
+# Closes and locks issues and pull requests opened by anyone other than the
+# owner, a collaborator, or a bot. Copy this file unchanged; the baseline
+# checker compares it byte for byte.
+#
+# pull_request_target is safe here because no step checks out or runs pull
+# request code.
+
+on:
+  issues:
+    types: [opened, reopened]
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  close:
+    name: Close and lock
+    if: >-
+      !contains(fromJSON('["OWNER","COLLABORATOR","MEMBER"]'),
+      github.event.issue.author_association || github.event.pull_request.author_association)
+      && !endsWith(github.actor, '[bot]')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+      KIND: ${{ github.event_name == 'issues' && 'issue' || 'pr' }}
+      MESSAGE: >-
+        Thanks for your interest. This is a personal repository that is public for reference only,
+        and it does not accept outside issues or pull requests. Feel free to fork it.
+    steps:
+      - name: Comment, close, and lock
+        run: |
+          gh "$KIND" close "$NUMBER" --comment "$MESSAGE"
+          gh "$KIND" lock "$NUMBER"

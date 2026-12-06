@@ -28,6 +28,24 @@ Templates are in `assets/`; copy them, then adapt to the repo.
 | `LICENSE` | Unlicense by default; MIT for a published package or extension |
 | `SECURITY.md` | From `assets/SECURITY.md` |
 
+## Contribution policy (public repos)
+
+Every public repo falls into one of three classes.
+
+| Class | Meaning | Gets |
+| ----- | ------- | ---- |
+| Open | Outside issues and pull requests are welcome | Nothing extra; may carry `CONTRIBUTING.md` |
+| Issues only | Bug reports are welcome, pull requests are not | Pull request creation restricted to collaborators |
+| Closed | Public for reference only | The restriction above, plus `.github/workflows/close-outside-contributions.yml` |
+
+- Copy the workflow from `assets/close-outside-contributions.yml` without changes.
+  It comments on, closes, and locks any issue or pull request
+  whose author is not the owner, a collaborator, or a bot.
+- Issues stay enabled in every class, so Ryan can still file his own.
+- The pull request restriction is a repo setting; see `github-settings.md`.
+- A closed or issues-only repo says so in its `README.md` and carries no `CONTRIBUTING.md`.
+- A repo that is no longer maintained is archived instead.
+
 ## Only when there is a reason
 
 - `CONTRIBUTING.md`: only when the repo invites outside contributions.
