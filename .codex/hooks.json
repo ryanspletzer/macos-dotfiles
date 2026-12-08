@@ -26,6 +26,10 @@
           },
           {
             "type": "command",
+            "command": "python3 ~/.agents/hooks/check-uv-cooldown.py"
+          },
+          {
+            "type": "command",
             "command": "python3 ~/.agents/hooks/filter-test-output.py"
           }
         ]

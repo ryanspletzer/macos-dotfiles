@@ -54,6 +54,8 @@ use `uvx` (replaces `pipx run`) or `uv tool install` (replaces `pipx install`).
 Never create virtual environments with `python -m venv` or `virtualenv` —
 use `uv venv`.
 Run pytest via `uv run pytest`, never bare `pytest`.
+Outside a project nothing applies the dependency cool-down,
+so pass `--exclude-newer "3 days"` to `uvx`, `uv tool install`, `uv run --with`, and `uv pip install`.
 Never invoke `python` or `python3` directly —
 run scripts with `uv run` (`uv run --script <file>` for standalone scripts,
 which carry PEP 723 inline metadata and a `uv run --script` shebang).

@@ -13,9 +13,12 @@ from pathlib import Path
 HOOKS_DIR = Path(__file__).resolve().parent.parent
 
 
-def bash(command):
+def bash(command, cwd=None):
     """Build the PreToolUse stdin payload for a Bash tool call."""
-    return {"tool_name": "Bash", "tool_input": {"command": command}}
+    payload = {"tool_name": "Bash", "tool_input": {"command": command}}
+    if cwd is not None:
+        payload["cwd"] = str(cwd)
+    return payload
 
 
 def run_hook(hook_name, payload, env=None):
