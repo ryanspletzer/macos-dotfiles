@@ -25,6 +25,9 @@ In addition:
 - Do not use `pull_request_target` unless the job never checks out or runs pull request code.
 - Pass untrusted values (titles, branch names, bodies) through `env:`, never inline in `run:`.
 - Pin tool versions that CI installs (`UV_VERSION`, `UV_EXCLUDE_NEWER`), and key caches on those pins.
+- A workflow command that resolves packages fresh (`uvx`, `npx`, `bunx`, an unfrozen install)
+  carries the dependency cool-down itself; the runner has none of the machine config.
+  The gates are listed in `references/cooldown.md` in the `code-baseline` skill.
 
 ## Toolchain defaults
 
@@ -39,6 +42,9 @@ In addition:
 ## Dependabot
 
 - Weekly schedule.
+- Every `updates` entry sets `cooldown:` with `default-days: 3`.
+  Dependabot does not always honor it, so the merge skill below re-checks release age;
+  see `references/cooldown.md` in the `code-baseline` skill.
 - GitHub Actions updates are grouped into one pull request, with commit prefix `ci`.
 - Language ecosystems use commit prefix `chore`, which yields `chore(deps): ...`.
 - An `ignore` entry carries a comment saying why and when to remove it.
@@ -53,6 +59,7 @@ Weekly, alongside the Dependabot run:
 | Report outdated pins | `check-pinned-tools` |
 | Bump uv pins in workflows | `update-uv-pins` |
 | Report stale lockfiles | `check-stale-locks` |
+| Report missing cool-downs | `check-cooldowns` |
 | Refresh `uv.lock` files | `refresh-uv-locks` |
 
 ## Versioning and releases

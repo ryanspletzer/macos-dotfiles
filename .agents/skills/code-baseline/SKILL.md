@@ -9,18 +9,19 @@ description: >-
 
 The baseline covers code in repos Ryan owns.
 In forks and clones of other people's repos, follow that project's tooling instead.
-Read only the reference file for the language in hand.
+Read only the reference file for the language or topic in hand.
 
 ## References
 
-| Language | Read |
-| -------- | ---- |
+| Topic | Read |
+| ----- | ---- |
 | Python | `references/python.md` |
 | TypeScript and JavaScript | `references/typescript.md` |
 | Bash, sh, zsh, fish | `references/shell.md` |
 | PowerShell | `references/powershell.md` |
 | C# | `references/csharp.md` |
 | YAML | `references/yaml.md` |
+| Dependency cool-down, any language | `references/cooldown.md` |
 
 Lua and Ruby have no house rules; follow the file's existing style.
 
@@ -35,14 +36,11 @@ Lua and Ruby have no house rules; follow the file's existing style.
 - **Versions are ranges, not exact pins.**
   The lockfile fixes what is installed; Dependabot and the lock-refresh skills move it.
 - **New releases wait three days.**
-  Bun, npm, and pnpm get the cool-down from global config in the home repo
-  (`~/.bunfig.toml`, `~/.npmrc`, `~/.config/pnpm/config.yaml`).
-  uv gets it per project, so the lockfile resolves the same way locally and in CI;
-  a user-level `exclude-newer` would invalidate the lockfile of every project that does not set it.
-  Outside a project (`uvx`, `uv tool install`, `uv run --with`, `uv pip install`),
-  pass `--exclude-newer "3 days"` on the command line.
-  NuGet gets it per machine: `minPublishAgeHours="72"` on the nuget.org source in the user-level `NuGet.Config`.
-  Dependabot gets it per repo: `cooldown: default-days: 3` on every `updates` entry.
+  Each package manager keeps the cool-down in a different place:
+  machine config for npm, pnpm, Bun, and NuGet; the project for uv; each repo for Dependabot.
+  A CI runner has none of the machine config,
+  so a workflow command that resolves packages fresh needs its own gate.
+  `references/cooldown.md` has the settings, the CI rules, and the audit command.
   Never bypass it to pick up a release sooner;
   if a fix is urgent, say so and let Ryan decide.
 - **Audit dependencies in CI** where the ecosystem has a tool for it (`pip-audit` for Python).

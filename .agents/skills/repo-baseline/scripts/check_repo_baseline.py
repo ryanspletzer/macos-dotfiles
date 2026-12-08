@@ -280,7 +280,45 @@ def check_dependabot(owner: str, name: str, paths: set[str]) -> list[str]:
         return [f"could not read .github/dependabot.yml ({describe(err)})"]
     if "github-actions" not in text:
         return [".github/dependabot.yml does not cover github-actions"]
-    return []
+    return dependabot_cooldown_findings(text)
+
+
+DEPENDABOT_ENTRY_RE = re.compile(
+    r"^\s*-\s*package-ecosystem:\s*[\"']?([A-Za-z0-9_-]+)", re.MULTILINE
+)
+DEPENDABOT_COOLDOWN_RE = re.compile(
+    r"^\s+cooldown:\s*(?:#.*)?\n(?:\s+[a-z-]+:.*\n)*?\s+default-days:\s*(\d+)",
+    re.MULTILINE,
+)
+DEPENDABOT_DIRECTORY_RE = re.compile(
+    r"^\s+directory:\s*[\"']?([^\"'\s#]+)", re.MULTILINE
+)
+COOLDOWN_DAYS = 3
+
+
+def dependabot_cooldown_findings(text: str) -> list[str]:
+    """Every updates entry sets cooldown default-days of at least three."""
+    active = "\n".join(
+        line for line in text.splitlines() if not line.lstrip().startswith("#")
+    ) + "\n"
+    starts = [(m.start(), m.group(1)) for m in DEPENDABOT_ENTRY_RE.finditer(active)]
+    msgs = []
+    for i, (start, ecosystem) in enumerate(starts):
+        end = starts[i + 1][0] if i + 1 < len(starts) else len(active)
+        block = active[start:end]
+        directory = DEPENDABOT_DIRECTORY_RE.search(block)
+        entry = f"{ecosystem} ({directory.group(1)})" if directory else ecosystem
+        match = DEPENDABOT_COOLDOWN_RE.search(block)
+        if match is None:
+            msgs.append(
+                f".github/dependabot.yml entry {entry} sets no cooldown default-days"
+            )
+        elif int(match.group(1)) < COOLDOWN_DAYS:
+            msgs.append(
+                f".github/dependabot.yml entry {entry} cooldown is "
+                f"{match.group(1)} days, below {COOLDOWN_DAYS}"
+            )
+    return msgs
 
 
 def check_actions_permissions(owner: str, name: str) -> list[str]:
