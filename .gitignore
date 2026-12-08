@@ -135,7 +135,7 @@ __pycache__/
 !/.zshenv
 !/.zshrc
 !/.npmrc
-!/bunfig.toml
+!/.bunfig.toml
 !/LICENSE
 !/Makefile
 !/AGENTS.md

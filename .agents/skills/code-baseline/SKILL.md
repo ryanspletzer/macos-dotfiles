@@ -35,8 +35,12 @@ Lua and Ruby have no house rules; follow the file's existing style.
 - **Versions are ranges, not exact pins.**
   The lockfile fixes what is installed; Dependabot and the lock-refresh skills move it.
 - **New releases wait three days.**
-  Bun, npm, and pnpm get the cool-down from global config in the home repo.
-  uv gets it per project, so the lockfile resolves the same way locally and in CI.
+  Bun, npm, and pnpm get the cool-down from global config in the home repo
+  (`~/.bunfig.toml`, `~/.npmrc`, `~/.config/pnpm/config.yaml`).
+  uv gets it per project, so the lockfile resolves the same way locally and in CI;
+  a user-level `exclude-newer` would invalidate the lockfile of every project that does not set it.
+  NuGet gets it per machine: `minPublishAgeHours="72"` on the nuget.org source in the user-level `NuGet.Config`.
+  Dependabot gets it per repo: `cooldown: default-days: 3` on every `updates` entry.
   Never bypass it to pick up a release sooner;
   if a fix is urgent, say so and let Ryan decide.
 - **Audit dependencies in CI** where the ecosystem has a tool for it (`pip-audit` for Python).
