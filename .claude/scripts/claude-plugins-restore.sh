@@ -66,7 +66,7 @@ current_marketplaces=$(claude plugin marketplace list 2>/dev/null || echo "")
 # Entries are either GitHub repo shorthand (owner/name) or git URLs (https://...)
 while IFS= read -r entry; do
     [[ -z "${entry}" ]] && continue
-    if echo "${current_marketplaces}" | grep -q "${entry}"; then
+    if grep -q "${entry}" <<<"${current_marketplaces}"; then
         echo "[OK] Marketplace already added: ${entry}"
     else
         echo "[ADD] Adding marketplace: ${entry}"
@@ -85,7 +85,7 @@ current_plugins=$(claude plugin list 2>/dev/null || echo "")
 # Read desired plugins from manifest
 while IFS= read -r plugin; do
     [[ -z "${plugin}" ]] && continue
-    if echo "${current_plugins}" | grep -q "${plugin}"; then
+    if grep -q "${plugin}" <<<"${current_plugins}"; then
         echo "[OK] Plugin already installed: ${plugin}"
     else
         echo "[INSTALL] Installing plugin: ${plugin}"
