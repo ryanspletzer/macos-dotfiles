@@ -5,7 +5,7 @@
 #   make drift    advisory alias/env-var drift report across bash/zsh/fish
 #   make secrets  betterleaks scan of git history (skips if not installed)
 
-PYTEST = uv run --no-project --with pytest pytest
+PYTEST = uv run --no-project --exclude-newer "3 days" --with pytest pytest
 
 .PHONY: check test drift secrets
 

@@ -20,6 +20,17 @@ BLOCKED = [
     ("check-uv-pytest.py", "pytest tests/", "uv run pytest"),
     ("check-uv-pytest.py", "timeout 30 pytest -x", "uv run pytest"),
     ("check-uv-pytest.py", "python -m pytest", "uv run pytest"),
+    ("check-uv-cooldown.py", "uvx ruff check .", "uvx"),
+    ("check-uv-cooldown.py", "uv run --no-project -w pytest pytest", "uv run --with"),
+    ("check-uv-cooldown.py", "uv tool install ruff", "uv tool install"),
+    ("check-uv-cooldown.py", "uv tool run ruff", "uv tool run"),
+    ("check-uv-cooldown.py", "uv tool upgrade ruff", "uv tool upgrade"),
+    ("check-uv-cooldown.py", "uv run --no-project --with pytest pytest", "uv run --with"),
+    ("check-uv-cooldown.py", "uv run --with rich script.py", "uv run --with"),
+    ("check-uv-cooldown.py", "uv pip install requests", "uv pip install"),
+    ("check-uv-cooldown.py", "cd x && uvx ruff", "uvx"),
+    ("check-uv-cooldown.py", "FOO=1 uvx ruff", "uvx"),
+    ("check-uv-cooldown.py", "uvx ruff", '--exclude-newer "3 days"'),
 ]
 
 ALLOWED = [
@@ -36,6 +47,30 @@ ALLOWED = [
     # regression: mentioning the hook's own filename must not block
     ("check-uv-pytest.py", "cat ~/.agents/hooks/check-uv-pytest.py"),
     ("check-uv-pytest.py", "echo 'pytest is great'"),
+    ("check-uv-cooldown.py", "uvx --exclude-newer \"3 days\" ruff check ."),
+    ("check-uv-cooldown.py", "uv tool install --exclude-newer \"3 days\" ruff"),
+    ("check-uv-cooldown.py", "uv tool run --exclude-newer \"3 days\" ruff"),
+    ("check-uv-cooldown.py", "uv tool upgrade --exclude-newer \"3 days\" ruff"),
+    ("check-uv-cooldown.py", "uv run --no-project --with pytest --exclude-newer \"3 days\" pytest"),
+    ("check-uv-cooldown.py", "uv run --with rich --exclude-newer \"3 days\" script.py"),
+    ("check-uv-cooldown.py", "uv pip install --exclude-newer \"3 days\" requests"),
+    ("check-uv-cooldown.py", "cd x && uvx --exclude-newer \"3 days\" ruff"),
+    ("check-uv-cooldown.py", "FOO=1 uvx --exclude-newer \"3 days\" ruff"),
+    ("check-uv-cooldown.py", "UV_EXCLUDE_NEWER=\"3 days\" uvx ruff"),
+    ("check-uv-cooldown.py", "uvx --version"),
+    ("check-uv-cooldown.py", "uvx --help"),
+    ("check-uv-cooldown.py", "uvx -h"),
+    ("check-uv-cooldown.py", "uv tool install --help"),
+    ("check-uv-cooldown.py", "uv run pytest"),
+    ("check-uv-cooldown.py", "uv run --script x.py"),
+    ("check-uv-cooldown.py", "uv sync"),
+    ("check-uv-cooldown.py", "uv add requests"),
+    ("check-uv-cooldown.py", "uv lock"),
+    ("check-uv-cooldown.py", "echo 'uvx ruff'"),
+    # regression: mentioning the hook's own filename must not block
+    ("check-uv-cooldown.py", "cat ~/.agents/hooks/check-uv-cooldown.py"),
+    ("check-uv-cooldown.py", "git grep uvx"),
+    ("check-uv-cooldown.py", "make test"),
 ]
 
 HOOKS = sorted({hook for hook, *_ in BLOCKED})
@@ -60,3 +95,49 @@ def test_ignores_non_bash_tools(hook):
     payload = {"tool_name": "Read", "tool_input": {"file_path": "/x"}}
     proc = run_hook(hook, payload)
     assert proc.returncode == 0
+
+
+PROJECT_GATED = [
+    "uv pip install requests",
+    "uv run --with rich x.py",
+    "uv run --with-requirements r.txt x.py",
+]
+
+
+def _project(tmp_path, text):
+    (tmp_path / "pyproject.toml").write_text(text)
+    sub = tmp_path / "pkg" / "src"
+    sub.mkdir(parents=True)
+    return sub
+
+
+@pytest.mark.parametrize("command", PROJECT_GATED)
+@pytest.mark.parametrize("nested", [False, True])
+def test_cooldown_allows_when_project_sets_it(tmp_path, command, nested):
+    sub = _project(tmp_path, "[tool.uv]\nexclude-newer = \"3 days\"\n")
+    proc = run_hook("check-uv-cooldown.py", bash(command, sub if nested else tmp_path))
+    assert proc.returncode == 0
+    assert proc.stderr == ""
+
+
+@pytest.mark.parametrize("command", PROJECT_GATED)
+def test_cooldown_blocks_when_project_lacks_it(tmp_path, command):
+    sub = _project(tmp_path, "[project]\nname = \"x\"\n")
+    proc = run_hook("check-uv-cooldown.py", bash(command, sub))
+    assert proc.returncode == 2
+    assert '--exclude-newer "3 days"' in proc.stderr
+
+
+def test_cooldown_no_project_blocks_even_with_project_config(tmp_path):
+    _project(tmp_path, "[tool.uv]\nexclude-newer = \"3 days\"\n")
+    proc = run_hook(
+        "check-uv-cooldown.py",
+        bash("uv run --no-project --with rich x.py", tmp_path),
+    )
+    assert proc.returncode == 2
+
+
+def test_cooldown_always_gated_ignores_project_config(tmp_path):
+    _project(tmp_path, "[tool.uv]\nexclude-newer = \"3 days\"\n")
+    proc = run_hook("check-uv-cooldown.py", bash("uvx ruff", tmp_path))
+    assert proc.returncode == 2

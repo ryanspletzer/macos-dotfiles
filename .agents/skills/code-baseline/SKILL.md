@@ -39,6 +39,8 @@ Lua and Ruby have no house rules; follow the file's existing style.
   (`~/.bunfig.toml`, `~/.npmrc`, `~/.config/pnpm/config.yaml`).
   uv gets it per project, so the lockfile resolves the same way locally and in CI;
   a user-level `exclude-newer` would invalidate the lockfile of every project that does not set it.
+  Outside a project (`uvx`, `uv tool install`, `uv run --with`, `uv pip install`),
+  pass `--exclude-newer "3 days"` on the command line.
   NuGet gets it per machine: `minPublishAgeHours="72"` on the nuget.org source in the user-level `NuGet.Config`.
   Dependabot gets it per repo: `cooldown: default-days: 3` on every `updates` entry.
   Never bypass it to pick up a release sooner;

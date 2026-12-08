@@ -32,6 +32,7 @@ BLOCKERS = [
     "check-uv-venv.py",
     "check-pip-install.py",
     "check-pipx.py",
+    "check-uv-cooldown.py",
 ]
 DENY_SOUND = "/System/Library/Sounds/Basso.aiff"
 
@@ -56,6 +57,7 @@ payload = json.dumps(
         "hook_event_name": "PreToolUse",
         "tool_name": "Bash",
         "tool_input": {"command": cmd},
+        "cwd": tool_call.get("args", {}).get("Cwd"),
     }
 )
 

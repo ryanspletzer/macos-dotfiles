@@ -59,6 +59,15 @@
         "hooks": [
           {
             "type": "command",
+            "command": "python3 ~/.agents/hooks/check-uv-cooldown.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
             "command": "python3 ~/.agents/hooks/filter-test-output.py"
           }
         ]

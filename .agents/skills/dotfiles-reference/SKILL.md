@@ -105,6 +105,9 @@ and Google Antigravity CLI (`agy`).
     use `uv pip install`, `uv add`, or `uv tool install` instead
   - `check-pipx.py` - Blocks `pipx`;
     use `uvx` (for `pipx run`) or `uv tool install` (for `pipx install`)
+  - `check-uv-cooldown.py` - Blocks `uvx`, `uv tool install`/`run`/`upgrade`,
+    `uv run --with`, and `uv pip install` without `--exclude-newer "3 days"`
+    (the cool-down does not apply outside a project)
   - `filter-test-output.py` - Rewrites known test-runner commands to log
     full output and surface only failures + summary
   - `adapters/cursor-shell-gate.py`, `adapters/cursor-filter-tests.py` -

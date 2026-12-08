@@ -15,6 +15,25 @@ Packaging and invocation rules (uv only, no bare `python`) live in `~/.agents/AG
   exclude-newer = "3 days"
   ```
 
+- Outside a project nothing sets the cool-down, so pass it on the command line:
+  `uvx --exclude-newer "3 days" <tool>`, and the same flag on `uv tool install`,
+  `uv run --with <package>`, and `uv pip install`.
+  A standalone script with dependencies carries it in its PEP 723 metadata:
+
+  ```python
+  # /// script
+  # requires-python = ">=3.11"
+  # dependencies = ["httpx"]
+  #
+  # [tool.uv]
+  # exclude-newer = "3 days"
+  # ///
+  ```
+
+- Do not set `exclude-newer` at user level (`~/.config/uv/uv.toml` or `UV_EXCLUDE_NEWER`).
+  It would also apply to every project that lacks its own setting,
+  fail `uv lock --check` there, and rewrite that project's `uv.lock`.
+
 - A repo with several Python projects keeps one `pyproject.toml` and lock per project
   and shares one `ruff.toml` at the repo root.
 

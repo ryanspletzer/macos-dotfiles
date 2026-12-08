@@ -33,6 +33,7 @@ DENIED = [
     ("pipx run black .", "uvx"),
     ("python -m venv .venv", "uv venv"),
     ("timeout 30 pytest -x", "uv run pytest"),
+    ("uvx ruff check .", "--exclude-newer"),
     # a blocker fires on the chain even though approve-variants would
     # also reject it; deny wins over defer
     ("pip install requests && git status", "uv pip install"),
