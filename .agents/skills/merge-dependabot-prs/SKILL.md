@@ -16,6 +16,11 @@ Instead, run the script below and report its output.
 The script reuses the verdict logic from `check-dependabot-prs`,
 so a PR is merged only when that skill would report it as `READY`.
 Every other verdict is skipped and listed with its reason.
+That includes `COOLING_DOWN`:
+GitHub Actions PRs (branch `dependabot/github_actions/*`) that bump a version
+released less than `--cooldown-days` ago are skipped,
+and so are those whose release age cannot be established (fail closed).
+Other ecosystems are not subject to the gate.
 
 ## Steps
 
@@ -44,6 +49,10 @@ so this keeps their linear-history-free policy intact automatically.
 - `--method {auto,merge,squash,rebase}` — force a merge method.
   A forced method the repo does not allow is reported as `FAILED`.
 - `--dry-run` — report what would be merged without merging anything.
+- `--cooldown-days N` — minimum age in days of the GitHub Actions versions
+  a PR bumps; younger ones are skipped as `COOLING_DOWN`.
+  Defaults to `3`; `0` disables the gate.
+  Passed through to the check logic so both skills agree.
 - `--json` — emit machine-readable JSON instead of the human-readable
   report.
 
