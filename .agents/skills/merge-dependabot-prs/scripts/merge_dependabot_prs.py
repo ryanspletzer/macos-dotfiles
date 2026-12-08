@@ -160,6 +160,8 @@ def print_human_report(outcomes: list[dict[str, Any]], owner: str, dry_run: bool
             reason = outcome["verdict"]
             if outcome["failing_checks"]:
                 reason += f": {', '.join(outcome['failing_checks'])}"
+            for blocker in outcome["cooling_down"]:
+                reason += f"\n    cooling down: {check.format_blocker(blocker)}"
             print(f"    skipped: {reason}")
         if outcome["error"]:
             print(f"    error: {outcome['error']}")
@@ -204,6 +206,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Report what would be merged without merging anything.",
     )
     parser.add_argument(
+        "--cooldown-days",
+        type=int,
+        default=check.DEFAULT_COOLDOWN_DAYS,
+        metavar="N",
+        help=(
+            "Minimum age in days of GitHub Actions versions a PR bumps; "
+            "younger ones are skipped as COOLING_DOWN "
+            f"(default: {check.DEFAULT_COOLDOWN_DAYS}; 0 disables the gate)."
+        ),
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         help="Emit a JSON array instead of a human-readable report.",
@@ -220,7 +233,7 @@ def main() -> None:
         allowed_repos = set(args.repo)
         prs = [pr for pr in prs if pr["repository"]["nameWithOwner"] in allowed_repos]
     check.refresh_unknown_mergeability(prs)
-    reports = [check.build_report(pr) for pr in prs]
+    reports = [check.build_report(pr, args.cooldown_days) for pr in prs]
 
     outcomes = process(reports, args.method, args.dry_run)
 
