@@ -116,15 +116,11 @@ def test_interactive_startup(shell, cmd):
     if shutil.which(cmd[0]) is None:
         pytest.skip(f"{cmd[0]} not installed")
     proc = run(cmd)
-    assert proc.returncode == 0, (
-        f"{shell} startup exited {proc.returncode}; stderr:\n{proc.stderr}"
-    )
+    assert proc.returncode == 0, f"{shell} startup exited {proc.returncode}; stderr:\n{proc.stderr}"
     noise = BENIGN_STARTUP_NOISE.get(shell)
     unexpected = [
         line
         for line in proc.stderr.splitlines()
         if line.strip() and not (noise and noise.search(line))
     ]
-    assert unexpected == [], (
-        f"unexpected stderr during {shell} startup: {unexpected}"
-    )
+    assert unexpected == [], f"unexpected stderr during {shell} startup: {unexpected}"

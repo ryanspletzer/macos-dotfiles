@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Enforce using 'uv run pytest' instead of bare 'pytest'."""
+
 import json
 import os
 import re
@@ -14,6 +15,6 @@ cmd = strip_quoted_content(cmd)
 
 # (?<![\w./-]) so filenames like check-uv-pytest.py or paths ending in
 # /pytest don't count as invoking the bare pytest command
-if re.search(r'(?<![\w./-])pytest\b', cmd) and "uv run" not in cmd:
+if re.search(r"(?<![\w./-])pytest\b", cmd) and "uv run" not in cmd:
     print("Use 'uv run pytest' instead of bare 'pytest'", file=sys.stderr)
     sys.exit(2)

@@ -24,9 +24,7 @@ from pathlib import Path
 from typing import Any
 
 CHECK_SCRIPTS_DIR = (
-    Path(__file__).resolve().parent.parent.parent
-    / "check-dependabot-prs"
-    / "scripts"
+    Path(__file__).resolve().parent.parent.parent / "check-dependabot-prs" / "scripts"
 )
 sys.path.insert(0, str(CHECK_SCRIPTS_DIR))
 
@@ -53,9 +51,7 @@ def allowed_merge_methods(repo: str) -> list[str]:
         sys.exit(1)
     settings = json.loads(result.stdout)
     return [
-        method
-        for method in METHOD_PREFERENCE
-        if settings.get(REPO_METHOD_FIELDS[method], False)
+        method for method in METHOD_PREFERENCE if settings.get(REPO_METHOD_FIELDS[method], False)
     ]
 
 

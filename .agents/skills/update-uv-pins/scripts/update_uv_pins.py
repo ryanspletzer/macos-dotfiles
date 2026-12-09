@@ -27,29 +27,19 @@ import subprocess
 import sys
 from pathlib import Path
 
-ACTION_USES_RE = re.compile(
-    r"^(\s*(?:-\s+)?uses:\s*astral-sh/setup-uv@)(\S+)(\s*#.*)?$"
-)
-UV_VERSION_RE = re.compile(
-    r'^(\s*UV_VERSION:\s*["\']?)(\d+\.\d+\.\d+)(["\']?\s*(?:#.*)?)$'
-)
-WITH_VERSION_RE = re.compile(
-    r'^(\s*version:\s*["\']?)(\d+\.\d+\.\d+)(["\']?\s*(?:#.*)?)$'
-)
+ACTION_USES_RE = re.compile(r"^(\s*(?:-\s+)?uses:\s*astral-sh/setup-uv@)(\S+)(\s*#.*)?$")
+UV_VERSION_RE = re.compile(r'^(\s*UV_VERSION:\s*["\']?)(\d+\.\d+\.\d+)(["\']?\s*(?:#.*)?)$')
+WITH_VERSION_RE = re.compile(r'^(\s*version:\s*["\']?)(\d+\.\d+\.\d+)(["\']?\s*(?:#.*)?)$')
 # The uv container image, e.g. `COPY --from=ghcr.io/astral-sh/uv:0.11.32 ...`.
 # A variant suffix (`-alpine`) is kept; a digest-pinned image (`@sha256:`) is
 # left alone, because the digest cannot be recomputed here.
 UV_IMAGE = "ghcr.io/astral-sh/uv:"
-UV_IMAGE_RE = re.compile(
-    r"(ghcr\.io/astral-sh/uv:)(\d+\.\d+\.\d+)(?![\w.-]*@sha256:)"
-)
+UV_IMAGE_RE = re.compile(r"(ghcr\.io/astral-sh/uv:)(\d+\.\d+\.\d+)(?![\w.-]*@sha256:)")
 
 
 def run(cmd, **kwargs):
     """Run a command, return stdout, raise on failure."""
-    result = subprocess.run(
-        cmd, capture_output=True, text=True, check=True, **kwargs
-    )
+    result = subprocess.run(cmd, capture_output=True, text=True, check=True, **kwargs)
     return result.stdout
 
 
@@ -98,8 +88,7 @@ def rewrite(text, uv_version, action_sha, action_tag):
             new_line = f"{prefix}{action_sha} # {action_tag}"
             if new_line != line:
                 changes.append(
-                    f"setup-uv {ref[:8]} ({_old_tag(comment)})"
-                    f" -> {action_sha[:8]} ({action_tag})"
+                    f"setup-uv {ref[:8]} ({_old_tag(comment)}) -> {action_sha[:8]} ({action_tag})"
                 )
                 line = new_line
             in_setup_uv = True
@@ -152,19 +141,14 @@ def _pinned_workflows(repo):
         return []
     files = sorted(list(wf_dir.glob("*.yml")) + list(wf_dir.glob("*.yaml")))
     return [
-        f
-        for f in files
-        if "astral-sh/setup-uv" in f.read_text() or "UV_VERSION" in f.read_text()
+        f for f in files if "astral-sh/setup-uv" in f.read_text() or "UV_VERSION" in f.read_text()
     ]
 
 
 def _is_dockerfile(name):
     """True for Dockerfile, Dockerfile.dev, api.Dockerfile, Containerfile."""
     base = name.rsplit("/", 1)[-1]
-    return (
-        base.startswith(("Dockerfile", "Containerfile"))
-        or base.endswith(".Dockerfile")
-    )
+    return base.startswith(("Dockerfile", "Containerfile")) or base.endswith(".Dockerfile")
 
 
 def _pinned_dockerfiles(repo):
@@ -196,9 +180,7 @@ def discover_files(git_root, include_home):
     candidates = []
     if include_home:
         candidates.append(("home", Path.home()))
-    candidates.extend(
-        (p.name, p) for p in sorted(git_root.iterdir()) if p.is_dir()
-    )
+    candidates.extend((p.name, p) for p in sorted(git_root.iterdir()) if p.is_dir())
 
     results = []
     for label, repo in candidates:
@@ -215,9 +197,7 @@ def discover_files(git_root, include_home):
 
 def resolve_latest():
     """Return (uv_version, setup_uv_tag, setup_uv_sha) for the latest releases."""
-    uv_tag = run(
-        ["gh", "api", "repos/astral-sh/uv/releases/latest", "--jq", ".tag_name"]
-    ).strip()
+    uv_tag = run(["gh", "api", "repos/astral-sh/uv/releases/latest", "--jq", ".tag_name"]).strip()
     uv_version = uv_tag[1:] if uv_tag.startswith("v") else uv_tag
 
     setup_uv_tag = run(
@@ -276,9 +256,7 @@ def make_pr(label, repo, files, uv_version, action_sha, action_tag):
     try:
         changed = {}
         for f in files:
-            new_text, changes = rewrite(
-                f.read_text(), uv_version, action_sha, action_tag
-            )
+            new_text, changes = rewrite(f.read_text(), uv_version, action_sha, action_tag)
             if changes:
                 changed[f] = (new_text, changes)
 
@@ -300,9 +278,7 @@ def make_pr(label, repo, files, uv_version, action_sha, action_tag):
         if any(c.startswith("setup-uv ") for c in all_changes):
             parts.append(f"setup-uv to {action_tag}")
         # `ci` when only workflows changed; `chore` once a Dockerfile is in it.
-        only_workflows = all(
-            ".github/workflows/" in f.as_posix() for f in changed
-        )
+        only_workflows = all(".github/workflows/" in f.as_posix() for f in changed)
         msg = ("ci" if only_workflows else "chore") + ": update " + " and ".join(parts)
 
         git(repo, "commit", "-m", msg)
@@ -359,9 +335,7 @@ def main():
         print(f"\n{label}:")
         changed = {}
         for f in files:
-            new_text, changes = rewrite(
-                f.read_text(), uv_version, action_sha, action_tag
-            )
+            new_text, changes = rewrite(f.read_text(), uv_version, action_sha, action_tag)
             if changes:
                 changed[f] = changes
 
@@ -378,9 +352,7 @@ def main():
             print("  (dry run: no changes made)")
             continue
 
-        pr_url = make_pr(
-            label, repo, list(changed), uv_version, action_sha, action_tag
-        )
+        pr_url = make_pr(label, repo, list(changed), uv_version, action_sha, action_tag)
         if pr_url:
             pr_urls.append(pr_url)
 

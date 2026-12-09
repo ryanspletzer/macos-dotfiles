@@ -70,13 +70,9 @@ RESOLVED_RE = re.compile(r"^Resolved\s+\d+\s+packages?\s+in\b")
 REQ_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+")
 NAME_NORMALIZE_RE = re.compile(r"[-_.]+")
 
-GITHUB_REMOTE_OWNER_RE = re.compile(
-    r"^(?:https://github\.com/|git@github\.com:)([^/\s]+)/"
-)
+GITHUB_REMOTE_OWNER_RE = re.compile(r"^(?:https://github\.com/|git@github\.com:)([^/\s]+)/")
 
-DEPENDABOT_ENTRY_RE = re.compile(
-    r'^\s*-\s*package-ecosystem:\s*["\']?([\w.-]+)["\']?\s*$'
-)
+DEPENDABOT_ENTRY_RE = re.compile(r'^\s*-\s*package-ecosystem:\s*["\']?([\w.-]+)["\']?\s*$')
 DEPENDABOT_DIRECTORY_RE = re.compile(r'^\s*directory:\s*["\']?([^"\'\s]+)["\']?\s*$')
 DEPENDABOT_DIRECTORIES_HEADER_RE = re.compile(r"^\s*directories:\s*$")
 DEPENDABOT_LIST_ITEM_RE = re.compile(r'^\s*-\s*["\']?([^"\'\s]+)["\']?\s*$')
@@ -215,9 +211,7 @@ def _walk_for_uv_locks(repo_path: Path) -> list[Path]:
     """Walk repo_path for uv.lock files, pruning noise directories."""
     locks: list[Path] = []
     for dirpath, dirnames, filenames in os.walk(repo_path):
-        dirnames[:] = [
-            d for d in dirnames if d not in PRUNE_DIRS and not d.startswith(".")
-        ]
+        dirnames[:] = [d for d in dirnames if d not in PRUNE_DIRS and not d.startswith(".")]
         if "uv.lock" in filenames:
             locks.append(Path(dirpath) / "uv.lock")
     return sorted(locks)
@@ -480,9 +474,7 @@ def parse_uv_output(lines: list[str]) -> tuple[list[dict[str, Any]], list[str]]:
         m = UPDATE_RE.match(line)
         if m:
             name, old, new = m.groups()
-            packages.append(
-                {"name": name, "verdict": "OUTDATED", "old": old, "new": new}
-            )
+            packages.append({"name": name, "verdict": "OUTDATED", "old": old, "new": new})
             continue
 
         m = ADD_RE.match(line)
@@ -494,9 +486,7 @@ def parse_uv_output(lines: list[str]) -> tuple[list[dict[str, Any]], list[str]]:
         m = REMOVE_RE.match(line)
         if m:
             name, old = m.groups()
-            packages.append(
-                {"name": name, "verdict": "REMOVED", "old": old, "new": None}
-            )
+            packages.append({"name": name, "verdict": "REMOVED", "old": old, "new": None})
             continue
 
         notes.append(line)
@@ -545,11 +535,7 @@ def check_project(
         if direct_names is None:
             pkg["kind"] = "unknown"
         else:
-            pkg["kind"] = (
-                "direct"
-                if normalize_name(pkg["name"]) in direct_names
-                else "transitive"
-            )
+            pkg["kind"] = "direct" if normalize_name(pkg["name"]) in direct_names else "transitive"
 
     note_parts = [p for p in (dep_note, *leftover_notes) if p]
     note = "; ".join(note_parts) if note_parts else None
@@ -614,9 +600,7 @@ def _row_cells(pkg: dict[str, Any]) -> tuple[str, str, str, str]:
     return pkg["old"] or "", "->", pkg["new"] or "", pkg["bump"] or ""
 
 
-def format_package_rows(
-    packages: list[dict[str, Any]], dependabot_covered: bool
-) -> list[str]:
+def format_package_rows(packages: list[dict[str, Any]], dependabot_covered: bool) -> list[str]:
     """Format package rows for one project, column-aligned within the group."""
     if not packages:
         return []
@@ -629,11 +613,7 @@ def format_package_rows(
 
     lines: list[str] = []
     for pkg, (old, arrow, new, bump) in zip(packages, cells):
-        suffix = (
-            "  [dependabot-covered]"
-            if pkg["kind"] == "direct" and dependabot_covered
-            else ""
-        )
+        suffix = "  [dependabot-covered]" if pkg["kind"] == "direct" and dependabot_covered else ""
         lines.append(
             f"    {pkg['kind']:<{kind_w}}  {pkg['name']:<{name_w}}  "
             f"{old:<{old_w}}  {arrow:<2}  {new:<{new_w}}  {bump}".rstrip()
@@ -673,9 +653,7 @@ def print_human_report(
             unknown = sorted(
                 (p for p in packages if p["kind"] == "unknown"), key=lambda p: p["name"]
             )
-            direct = sorted(
-                (p for p in packages if p["kind"] == "direct"), key=lambda p: p["name"]
-            )
+            direct = sorted((p for p in packages if p["kind"] == "direct"), key=lambda p: p["name"])
 
             counts = []
             if transitive:
@@ -697,11 +675,7 @@ def print_human_report(
             if project["note"]:
                 print(f"    note: {project['note']}")
 
-            ordered = (
-                transitive + unknown
-                if transitive_only
-                else transitive + unknown + direct
-            )
+            ordered = transitive + unknown if transitive_only else transitive + unknown + direct
             for line in format_package_rows(ordered, project["dependabot_covered"]):
                 print(line)
         print()

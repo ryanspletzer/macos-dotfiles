@@ -329,9 +329,7 @@ def cooldown_blockers(
 
 def search_dependabot_prs(owner: str) -> list[dict[str, Any]]:
     """Search GitHub for every open Dependabot PR across an owner's repos."""
-    search_query = (
-        f"is:pr is:open author:app/dependabot user:{owner} archived:false"
-    )
+    search_query = f"is:pr is:open author:app/dependabot user:{owner} archived:false"
     nodes: list[dict[str, Any]] = []
     after: str | None = None
     while True:
@@ -502,10 +500,7 @@ def format_blocker(blocker: dict[str, Any]) -> str:
     label = f"{blocker['dependency']} {blocker['version']}"
     if blocker["released_at"] is None:
         return f"{label} {blocker['reason']}"
-    return (
-        f"{label} released {blocker['released_at'][:10]}, "
-        f"eligible {blocker['eligible_at'][:10]}"
-    )
+    return f"{label} released {blocker['released_at'][:10]}, eligible {blocker['eligible_at'][:10]}"
 
 
 def print_human_report(reports: list[dict[str, Any]], owner: str) -> None:
@@ -521,9 +516,7 @@ def print_human_report(reports: list[dict[str, Any]], owner: str) -> None:
     for repo in sorted(by_repo):
         print(repo)
         for report in sorted(by_repo[repo], key=lambda r: r["number"]):
-            print(
-                f"  #{report['number']}  {report['verdict']}  {report['title']}"
-            )
+            print(f"  #{report['number']}  {report['verdict']}  {report['title']}")
             print(f"    {report['url']}")
             if report["verdict"] == "CHECKS_FAILING" and report["failing_checks"]:
                 print(f"    failing: {', '.join(report['failing_checks'])}")
@@ -557,9 +550,7 @@ def print_human_report(reports: list[dict[str, Any]], owner: str) -> None:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse command-line arguments."""
-    parser = argparse.ArgumentParser(
-        description="Check open Dependabot PRs for mergeability."
-    )
+    parser = argparse.ArgumentParser(description="Check open Dependabot PRs for mergeability.")
     parser.add_argument(
         "--owner",
         default="ryanspletzer",

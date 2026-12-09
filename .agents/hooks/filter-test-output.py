@@ -20,6 +20,7 @@ Design notes:
   in the PreToolUse Bash array so the uv/pip enforcement hooks evaluate the
   original command first.
 """
+
 import json
 import os
 import re

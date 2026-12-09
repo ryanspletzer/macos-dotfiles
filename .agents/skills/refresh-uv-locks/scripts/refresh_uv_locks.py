@@ -58,9 +58,7 @@ if sys.version_info < (3, 11):
         f"running under {sys.version.split()[0]}"
     )
 
-CHECK_SCRIPTS_DIR = (
-    Path(__file__).resolve().parent.parent.parent / "check-stale-locks" / "scripts"
-)
+CHECK_SCRIPTS_DIR = Path(__file__).resolve().parent.parent.parent / "check-stale-locks" / "scripts"
 sys.path.insert(0, str(CHECK_SCRIPTS_DIR))
 
 import check_stale_locks as check  # noqa: E402
@@ -279,9 +277,7 @@ def refresh_repo(
             note = run_uv_upgrade(project_dir, timeout)
             if note is not None:
                 git(repo_path, "checkout", "--", rel_lock)
-                results.append(
-                    {"project": project["project"], "outcome": "FAILED", "note": note}
-                )
+                results.append({"project": project["project"], "outcome": "FAILED", "note": note})
                 continue
             if not git(repo_path, "status", "--porcelain", "--", rel_lock):
                 results.append(
@@ -294,18 +290,12 @@ def refresh_repo(
                 continue
             git(repo_path, "add", "--", rel_lock)
             refreshed.append(project)
-            results.append(
-                {"project": project["project"], "outcome": "REFRESHED", "note": None}
-            )
+            results.append({"project": project["project"], "outcome": "REFRESHED", "note": None})
 
         if not refreshed:
             git(repo_path, "switch", prev_branch)
             git(repo_path, "branch", "-D", branch)
-            outcome = (
-                "FAILED"
-                if any(r["outcome"] == "FAILED" for r in results)
-                else "SKIPPED"
-            )
+            outcome = "FAILED" if any(r["outcome"] == "FAILED" for r in results) else "SKIPPED"
             return {
                 "repo": repo_label,
                 "outcome": outcome,
@@ -356,9 +346,7 @@ def refresh_repo(
         if discard_branch:
             git(repo_path, "branch", "-D", branch)
 
-    outcome = (
-        "FAILED" if any(r["outcome"] == "FAILED" for r in results) else "REFRESHED"
-    )
+    outcome = "FAILED" if any(r["outcome"] == "FAILED" for r in results) else "REFRESHED"
     return {
         "repo": repo_label,
         "outcome": outcome,
@@ -426,9 +414,7 @@ def main() -> None:
     repo_results: list[dict[str, Any]] = []
     pr_urls: list[str] = []
     for repo_label, repo_path in repos:
-        to_refresh, skipped = plan_repo(
-            repo_label, repo_path, args.timeout, args.stale_only
-        )
+        to_refresh, skipped = plan_repo(repo_label, repo_path, args.timeout, args.stale_only)
         if not to_refresh and all(p["verdict"] == "CURRENT" for p in skipped):
             continue
 
