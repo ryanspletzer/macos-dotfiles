@@ -53,24 +53,12 @@ stands out.
 
 ## Options
 
-The script accepts the following flags:
+Run the script with `--help` to see every option.
+Flags you will most often need:
 
-- `--git-root PATH` — root directory containing repo clones.
-  Defaults to `~/git`.
-- `--repo NAME` — limit to a repo by directory name
-  (`home` selects the home repo). Repeatable,
-  and overrides the owner filter.
-- `--no-home` — skip the home repo.
-- `--owner NAME` — GitHub owner whose repos are scanned
-  (matched against each clone's `origin` remote).
-  Defaults to `ryanspletzer`.
-- `--all-repos` — scan every repo regardless of origin owner.
-- `--transitive-only` — omit direct-dependency entries from the
-  human-readable report (JSON always includes everything).
-- `--all` — include CURRENT projects in the human-readable report.
-- `--timeout N` — per-project `uv` timeout in seconds. Defaults to 120.
-- `--json` — emit one JSON object per project instead of a
-  human-readable report.
+- `--repo NAME`: limit to a repo by directory name (`home` selects the home repo). Repeatable.
+- `--transitive-only`: omit direct-dependency entries from the human-readable report.
+- `--json`: emit one JSON object per project instead of a human-readable report.
 
 ## Verdicts
 

@@ -307,8 +307,17 @@ def make_pr(label, repo, files, uv_version, action_sha, action_tag):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--git-root", default=str(Path.home() / "git"))
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Print the would-be changes without touching git.",
+    )
+    parser.add_argument(
+        "--git-root",
+        default=str(Path.home() / "git"),
+        metavar="PATH",
+        help="Root directory containing repo clones (default: ~/git).",
+    )
     parser.add_argument(
         "--no-home",
         action="store_true",

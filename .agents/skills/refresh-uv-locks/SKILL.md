@@ -53,23 +53,12 @@ The script never edits `pyproject.toml` and never merges anything.
 
 ## Options
 
-- `--dry-run` — print the would-be refreshes per repo/project;
-  touch nothing (no branch, no lock write, no PR).
-- `--git-root PATH` — root directory containing repo clones.
-  Defaults to `~/git`.
-- `--repo NAME` — limit to a repo by directory name
-  (`home` selects the home repo). Repeatable,
-  and overrides the owner filter.
-- `--no-home` — skip the home repo.
-- `--owner NAME` — GitHub owner whose repos are acted on.
-  Defaults to `ryanspletzer`.
-- `--all-repos` — act on every repo regardless of origin owner.
-- `--stale-only` — refresh only `STALE` projects (transitive drift);
-  skip `DIRECT_ONLY` projects, which Dependabot already handles
-  when it covers them.
-- `--timeout N` — per-project `uv` timeout in seconds. Defaults to 120.
-- `--json` — emit one JSON object per repo instead of the human-readable
-  report.
+Run the script with `--help` to see every option.
+Flags you will most often need:
+
+- `--dry-run`: print the would-be refreshes per repo/project; touch nothing (no branch, no lock write, no PR).
+- `--repo NAME`: limit to a repo by directory name (`home` selects the home repo). Repeatable.
+- `--stale-only`: refresh only `STALE` projects; skip `DIRECT_ONLY` projects.
 
 ## Outcomes
 

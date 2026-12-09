@@ -330,8 +330,17 @@ def make_pr(repo, vars_path, additions, skipped):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--repo", default=str(Path.home() / "git" / "dev-machine-setup"))
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Print what would be added without touching anything.",
+    )
+    parser.add_argument(
+        "--repo",
+        default=str(Path.home() / "git" / "dev-machine-setup"),
+        metavar="PATH",
+        help="Clone location of dev-machine-setup (default: ~/git/dev-machine-setup).",
+    )
     args = parser.parse_args()
 
     repo = Path(args.repo).expanduser()

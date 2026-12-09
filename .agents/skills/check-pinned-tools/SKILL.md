@@ -47,23 +47,12 @@ but marked `[dependabot-covered]` so the true gaps stand out.
 
 ## Options
 
-The script accepts the following flags:
+Run the script with `--help` to see every option.
+Flags you will most often need:
 
-- `--git-root PATH` — root directory containing repo clones.
-  Defaults to `~/git`.
-- `--repo NAME` — limit to a repo by directory name
-  (`home` selects the home repo). Repeatable,
-  and overrides the owner filter.
-- `--no-home` — skip the home repo.
-- `--owner NAME` — GitHub owner whose repos are scanned
-  (matched against each clone's `origin` remote).
-  Defaults to `ryanspletzer`.
-- `--all-repos` — scan every repo regardless of origin owner.
-- `--stale-days N` — age threshold for `exclude-newer` dates.
-  Defaults to 30.
-- `--all` — include CURRENT pins in the human-readable report.
-- `--json` — emit machine-readable JSON instead of the human-readable
-  report.
+- `--repo NAME`: limit to a repo by directory name (`home` selects the home repo). Repeatable.
+- `--all`: include CURRENT pins in the human-readable report.
+- `--json`: emit machine-readable JSON instead of the human-readable report.
 
 ## Verdicts
 

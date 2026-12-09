@@ -42,19 +42,15 @@ so this keeps their linear-history-free policy intact automatically.
 
 ## Options
 
-- `--owner` — GitHub owner/org to search.
-  Defaults to `ryanspletzer`.
-- `--repo OWNER/NAME` — limit to a specific repo.
-  Repeatable.
-- `--method {auto,merge,squash,rebase}` — force a merge method.
+Run the script with `--help` to see every option.
+Flags you will most often need:
+
+- `--dry-run`: report what would be merged without merging anything.
+- `--repo OWNER/NAME`: limit to a specific repo. Repeatable.
+- `--method {auto,merge,squash,rebase}`: force a merge method.
   A forced method the repo does not allow is reported as `FAILED`.
-- `--dry-run` — report what would be merged without merging anything.
-- `--cooldown-days N` — minimum age in days of the GitHub Actions versions
-  a PR bumps; younger ones are skipped as `COOLING_DOWN`.
+- `--cooldown-days N`: minimum age in days of the GitHub Actions versions a PR bumps.
   Defaults to `3`; `0` disables the gate.
-  Passed through to the check logic so both skills agree.
-- `--json` — emit machine-readable JSON instead of the human-readable
-  report.
 
 ## Outcomes
 

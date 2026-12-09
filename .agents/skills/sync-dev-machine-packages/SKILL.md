@@ -43,9 +43,11 @@ It is additions-only and never removes entries.
 
 ## Options
 
-- `--dry-run` — print what would be added without touching anything.
+Run the script with `--help` to see every option.
+
+- `--dry-run`: print what would be added without touching anything.
   Use this if the user only wants to see what's out of sync.
-- `--repo PATH` — override the clone location
+- `--repo PATH`: override the clone location
   (default `~/git/dev-machine-setup`).
 
 ## Failure notes
