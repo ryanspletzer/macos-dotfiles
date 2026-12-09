@@ -5,6 +5,7 @@ __pycache__/
 !/.agents/AGENTS.md
 !/.agents/hooks
 /.agents/hooks/.pytest_cache
+!/.agents/lib
 !/.agents/skills
 !/.bash_profile
 !/.bashrc

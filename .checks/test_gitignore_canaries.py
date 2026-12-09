@@ -111,6 +111,7 @@ MUST_STAY_TRACKED = [
     "git/AGENTS.md",
     ".agents/hooks/approve-variants.py",
     ".agents/hooks/tests/_harness.py",
+    ".agents/lib/repo_discovery.py",
     ".agents/skills/dotfiles-reference/SKILL.md",
     ".agents/skills/merge-dependabot-prs/scripts/merge_dependabot_prs.py",
     ".claude/skills/dotfiles-reference",

@@ -27,8 +27,10 @@ Just run the script and report its output.
 That's it. The script handles everything:
 resolving the latest uv release and the latest setup-uv release
 (tag plus dereferenced commit SHA) via `gh api`,
-discovering every repo under `~/git` (plus the home repo `~`,
-reported as `home`) whose workflows reference
+discovering the repos under `~/git` whose `origin` belongs to the owner
+(`ryanspletzer` by default; clones of other people's repos are skipped),
+plus the home repo `~` (reported as `home`),
+whose workflows reference
 `astral-sh/setup-uv` or `UV_VERSION`,
 or whose tracked Dockerfiles pull `ghcr.io/astral-sh/uv:X.Y.Z`,
 rewriting the pins line-by-line so comments and formatting are preserved
@@ -45,3 +47,7 @@ as are repos whose pinned files have uncommitted changes
 
 Pass `--dry-run` to print the would-be changes without touching git,
 and `--no-home` to skip the home repo.
+`--owner NAME` changes the owner,
+`--all-repos` drops the owner filter,
+and `--repo NAME` (repeatable; `home` selects the home repo) limits the run
+and overrides the owner filter.
