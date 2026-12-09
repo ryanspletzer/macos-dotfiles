@@ -12,7 +12,8 @@ argument-hint: "[--auto] [pr-number | pr-url | branch]"
 
 # Merge a pull request
 
-Companion to `/commit-commands:commit` and `/commit-commands:commit-push-pr`:
+Companion to `/commit-commands:commit`, `/commit-commands:commit-push-pr`,
+and the built-in `/ship`:
 those get a change into a pull request, this lands it.
 
 Merging is outward-facing and hard to undo.
