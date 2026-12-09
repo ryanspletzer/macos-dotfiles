@@ -48,8 +48,23 @@ they cover recorded exceptions, the private-repo ruleset carve-out, and empty re
 
 ## Applying the baseline
 
-Applying settings or rulesets changes a live repo.
-Show the exact `gh api` calls and get Ryan's confirmation before running them, one repo at a time.
+Applying settings or rulesets changes a live repo, so it is scripted.
+Never compose or run `gh api` mutations yourself.
+
+1. Run the script without `--apply`, for one repo at a time.
+   It prints the exact `gh api` commands it would run, plus notes.
+2. Show Ryan the printed commands and get his confirmation.
+3. Re-run the same command with `--apply`.
+
+```bash
+uv run --script ~/.agents/skills/repo-baseline/scripts/apply_repo_baseline.py --repo NAME
+```
+
+Pass `--check CONTEXT` (repeatable) to set the new ruleset's required status checks
+when the repo has no `CI Summary` job.
+The script never changes an existing `protect-main`; it notes the difference for a manual fix.
+On `FAILED`, relay the error verbatim and do not retry by hand.
+Afterwards, confirm with the checker command the script prints.
 
 ## Forks
 
