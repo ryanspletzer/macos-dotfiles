@@ -126,18 +126,23 @@ def read_checks(url: str) -> list[dict[str, Any]]:
     raise GhError(result.stderr.strip() or "gh pr checks failed")
 
 
-def watch_checks(url: str, timeout: int) -> bool:
-    """Watch checks to completion; return False if the timeout elapsed."""
+def watch_checks(url: str, timeout: int) -> int | None:
+    """Watch checks to completion; return seconds waited, or None on timeout.
+
+    gh redraws its status table every few seconds, so its output is discarded:
+    the caller re-reads the checks afterwards and reports one line instead.
+    """
+    started = time.monotonic()
     try:
         subprocess.run(
             ["gh", "pr", "checks", url, "--watch", "--fail-fast"],
-            stdout=sys.stderr,
-            stderr=sys.stderr,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
             timeout=timeout,
         )
     except subprocess.TimeoutExpired:
-        return False
-    return True
+        return None
+    return round(time.monotonic() - started)
 
 
 def read_repo_settings(repo: str) -> dict[str, Any]:
@@ -458,9 +463,11 @@ def prepare(args: argparse.Namespace, result: dict[str, Any]) -> dict[str, Any] 
         elif args.dry_run:
             result["notes"].append(f"checks pending ({listed}); a real run would wait for them")
         elif not reasons:
-            if not watch_checks(url, args.timeout):
+            waited = watch_checks(url, args.timeout)
+            if waited is None:
                 reasons.append(f"timed out after {args.timeout}s waiting for checks")
             else:
+                result["notes"].append(f"waited {waited}s for checks: {listed}")
                 pr, checks = evaluate(args, url)
                 reasons = readiness_reasons(pr, checks, args.auto)
                 still = pending_check_names(checks)
