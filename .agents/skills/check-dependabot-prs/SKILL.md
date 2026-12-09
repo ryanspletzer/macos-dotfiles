@@ -25,17 +25,13 @@ uv run --script ~/.agents/skills/check-dependabot-prs/scripts/check_dependabot_p
 
 ## Options
 
-The script accepts the following flags:
+Run the script with `--help` to see every option.
+Flags you will most often need:
 
-- `--owner` — GitHub owner/org to search.
-  Defaults to `ryanspletzer`.
-- `--repo OWNER/NAME` — limit results to a specific repo.
-  Repeatable to include several repos.
-- `--cooldown-days N` — minimum age in days of the GitHub Actions versions
-  a PR bumps.
+- `--repo OWNER/NAME`: limit results to a specific repo. Repeatable.
+- `--cooldown-days N`: minimum age in days of the GitHub Actions versions a PR bumps.
   Defaults to `3`; `0` disables the gate.
-- `--json` — emit machine-readable JSON instead of the human-readable
-  report.
+- `--json`: emit machine-readable JSON instead of the human-readable report.
 
 ## Verdicts
 

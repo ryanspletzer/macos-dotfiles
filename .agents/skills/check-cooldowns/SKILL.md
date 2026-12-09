@@ -45,18 +45,11 @@ using tracked files only:
 
 ## Options
 
-- `--git-root PATH`: root directory containing repo clones.
-  Defaults to `~/git`.
-- `--repo NAME`: limit to a repo by directory name (`home` selects the home repo).
-  Repeatable, and overrides the owner filter.
-- `--no-home`: skip the home repo.
-- `--no-machine`: skip the machine checks.
-- `--owner NAME`: GitHub owner whose repos are scanned.
-  Defaults to `ryanspletzer`.
-- `--all-repos`: scan every repo regardless of origin owner.
-- `--days N`: required cool-down in days.
-  Defaults to 3.
-- `--all`: include OK findings in the human-readable report.
+Run the script with `--help` to see every option.
+Flags you will most often need:
+
+- `--repo NAME`: limit to a repo by directory name (`home` selects the home repo). Repeatable.
+- `--days N`: required cool-down in days. Defaults to 3.
 - `--json`: emit machine-readable JSON instead.
 
 ## Verdicts

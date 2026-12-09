@@ -382,15 +382,54 @@ def print_plan(
 def main() -> None:
     """Entry point: plan, refresh, and report."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--git-root", default=str(Path.home() / "git"))
-    parser.add_argument("--repo", action="append", metavar="NAME")
-    parser.add_argument("--no-home", action="store_true")
-    parser.add_argument("--owner", default="ryanspletzer")
-    parser.add_argument("--all-repos", action="store_true")
-    parser.add_argument("--stale-only", action="store_true")
-    parser.add_argument("--timeout", type=int, default=120)
-    parser.add_argument("--json", action="store_true")
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Print the would-be refreshes per repo/project; touch nothing "
+        "(no branch, no lock write, no PR).",
+    )
+    parser.add_argument(
+        "--git-root",
+        default=str(Path.home() / "git"),
+        metavar="PATH",
+        help="Root directory containing repo clones (default: ~/git).",
+    )
+    parser.add_argument(
+        "--repo",
+        action="append",
+        metavar="NAME",
+        help='Limit to a repo by directory name ("home" selects the home repo). '
+        "Repeatable; overrides the owner filter.",
+    )
+    parser.add_argument("--no-home", action="store_true", help="Skip the home repo.")
+    parser.add_argument(
+        "--owner",
+        default="ryanspletzer",
+        metavar="NAME",
+        help="GitHub owner whose repos are acted on (default: ryanspletzer).",
+    )
+    parser.add_argument(
+        "--all-repos",
+        action="store_true",
+        help="Act on every repo regardless of origin owner.",
+    )
+    parser.add_argument(
+        "--stale-only",
+        action="store_true",
+        help="Refresh only STALE projects (transitive drift); skip DIRECT_ONLY projects.",
+    )
+    parser.add_argument(
+        "--timeout",
+        type=int,
+        default=120,
+        metavar="N",
+        help="Per-project uv timeout in seconds (default: 120).",
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit one JSON object per repo instead of the human-readable report.",
+    )
     args = parser.parse_args()
 
     for tool in ("uv", "git", "gh"):
