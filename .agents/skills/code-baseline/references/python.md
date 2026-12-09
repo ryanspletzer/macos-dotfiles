@@ -44,6 +44,7 @@ Packaging and invocation rules (uv only, no bare `python`) live in `~/.agents/AG
 - Start from `assets/ruff.toml`: line length 100, and the rule sets
   `E`, `W`, `F`, `I`, `B`, `UP`, `S`, `SIM`, `C4`, `RUF`.
 - Set `target-version` to the `requires-python` floor.
+  `scripts/scaffold.py` places both this and the cool-down above.
 - Silence a rule with a per-file ignore or a `# noqa: CODE` that carries a reason, never a bare `# noqa`.
 
 ## Types

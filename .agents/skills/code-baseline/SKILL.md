@@ -51,6 +51,11 @@ Change tooling in its own pull request, separate from behaviour changes.
 When a formatter is introduced or swapped, commit the reformat on its own
 so the diff that changes configuration stays readable.
 
+For Python, `scripts/scaffold.py` places the ruff configuration and the uv cool-down.
+Run it without `--apply`, read the plan, then re-run with `--apply`:
+`uv run --script ~/.agents/skills/code-baseline/scripts/scaffold.py --lang python --path <repo>`.
+It never overwrites an existing ruff configuration or a different cool-down value.
+
 ## Exceptions
 
 A repo opts out the same way as in `repo-baseline`:
