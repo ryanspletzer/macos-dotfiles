@@ -50,6 +50,8 @@ and Google Antigravity CLI (`agy`).
   to the whole `.agents/skills/` tree.
   Copilot reads `~/.agents/skills/` natively.
   `.checks/test_agent_wiring.py` asserts every skill is linked
+- `.agents/lib/` - shared Python helpers imported by skill scripts
+  (currently `repo_discovery.py`, the repo scan behind the check and uv-update skills)
 
 ## Per-tool wiring
 

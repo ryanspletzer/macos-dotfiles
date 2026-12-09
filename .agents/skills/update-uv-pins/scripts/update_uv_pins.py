@@ -5,19 +5,27 @@
 # ///
 """Update pinned uv and setup-uv versions in workflows and Dockerfiles.
 
-Scans repos under ~/git (plus the user's home-folder repo) for workflow
-files that pin astral-sh/setup-uv (the action's sha pin and/or its
+Scans the owner's repos under ~/git (those whose `origin` remote belongs to
+the owner; clones of other people's repos are skipped), plus the user's
+home-folder repo, for workflow files that pin astral-sh/setup-uv (the action's sha pin and/or its
 `version:` input) or set a UV_VERSION env var, and for tracked Dockerfiles
 that pull the `ghcr.io/astral-sh/uv:X.Y.Z` image. Resolves the latest uv
 and setup-uv releases via `gh api` and rewrites any stale pins in place.
 With no flags it opens one PR per changed repo.
 
 Usage:
-  update_uv_pins.py [--dry-run] [--git-root PATH] [--no-home]
+  update_uv_pins.py [--dry-run] [--git-root PATH] [--repo NAME ...] [--no-home]
+                    [--owner NAME] [--all-repos]
 
   --dry-run    Print the would-be changes per repo/file; touch nothing.
   --git-root   Root directory containing repo clones (default: ~/git).
+  --repo       Limit to this repo (by directory name; "home" selects the
+               home repo). Repeatable, and overrides the owner filter.
   --no-home    Skip the home-folder repo (~).
+  --owner      Only act on repos whose origin remote belongs to this GitHub
+               owner (default: ryanspletzer). Clones of other people's repos
+               are skipped.
+  --all-repos  Act on every repo regardless of origin owner.
 """
 
 import argparse
@@ -26,6 +34,10 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
+
+from repo_discovery import discover_repos
 
 ACTION_USES_RE = re.compile(r"^(\s*(?:-\s+)?uses:\s*astral-sh/setup-uv@)(\S+)(\s*#.*)?$")
 UV_VERSION_RE = re.compile(r'^(\s*UV_VERSION:\s*["\']?)(\d+\.\d+\.\d+)(["\']?\s*(?:#.*)?)$')
@@ -169,21 +181,20 @@ def _pinned_dockerfiles(repo):
     return matched
 
 
-def discover_files(git_root, include_home):
+def home_first(repos):
+    """Order (label, path) pairs with the home repo first, the rest as given."""
+    return sorted(repos, key=lambda pair: pair[0] != "home")
+
+
+def discover_files(git_root, include_home, repo_filter=None, owner=None):
     """List (label, repo, [files]) for repos with uv/setup-uv pins.
 
-    `label` is the directory name, or "home" for the home-folder repo,
-    which is listed first when `include_home` is set.
+    Repos come from the shared `discover_repos`, so with an `owner` (and no
+    `repo_filter`) clones of other people's repos are skipped. `label` is the
+    directory name, or "home" for the home-folder repo, which is listed first.
     """
-    candidates = []
-    if include_home:
-        candidates.append(("home", Path.home()))
-    candidates.extend((p.name, p) for p in sorted(git_root.iterdir()) if p.is_dir())
-
     results = []
-    for label, repo in candidates:
-        if not (repo / ".git").exists():
-            continue
+    for label, repo in home_first(discover_repos(git_root, include_home, repo_filter, owner)):
         matched = _pinned_workflows(repo) + _pinned_dockerfiles(repo)
         if matched:
             results.append((label, repo, matched))
@@ -319,9 +330,23 @@ def main():
         help="Root directory containing repo clones (default: ~/git).",
     )
     parser.add_argument(
-        "--no-home",
+        "--repo",
+        action="append",
+        metavar="NAME",
+        help='Limit to a repo by directory name ("home" selects the home repo). '
+        "Repeatable; overrides the owner filter.",
+    )
+    parser.add_argument("--no-home", action="store_true", help="Skip the home repo.")
+    parser.add_argument(
+        "--owner",
+        default="ryanspletzer",
+        metavar="NAME",
+        help="GitHub owner whose repos are acted on (default: ryanspletzer).",
+    )
+    parser.add_argument(
+        "--all-repos",
         action="store_true",
-        help="skip the home-folder repo (~)",
+        help="Act on every repo regardless of origin owner.",
     )
     args = parser.parse_args()
 
@@ -332,7 +357,10 @@ def main():
     uv_version, action_tag, action_sha = resolve_latest()
     print(f"Latest: uv {uv_version}, setup-uv {action_tag} ({action_sha[:8]}...)")
 
-    repos = discover_files(git_root, include_home=not args.no_home)
+    repo_filter = set(args.repo) if args.repo else None
+    include_home = not args.no_home and (repo_filter is None or "home" in repo_filter)
+    owner = None if args.all_repos else args.owner
+    repos = discover_files(git_root, include_home, repo_filter, owner)
     if not repos:
         print("No repos with uv pins found.")
         return
