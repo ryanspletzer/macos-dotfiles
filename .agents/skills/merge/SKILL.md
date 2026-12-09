@@ -7,7 +7,7 @@ description: >-
   merge, and syncs the local clone. With --auto, queues GitHub auto-merge
   instead of waiting. Use only when the user explicitly asks to merge a
   pull request.
-argument-hint: "[--auto] [--method M] [--dry-run] [--keep-branch] [pr-number | pr-url | branch]"
+argument-hint: "[--auto] [--method M] [--dry-run] [--keep-branch] [pr-number | pr-url | branch ...]"
 ---
 
 # Merge a pull request
@@ -22,18 +22,21 @@ those get a change into a pull request, this lands it.
 
 Merging is outward-facing and hard to undo.
 Run this skill only on an explicit request to merge,
-and merge exactly one pull request per invocation.
+and merge only the pull requests the user named.
+Never expand a request into "all open PRs" or add a PR the user did not name.
 
 ## Steps
 
 1. Run the script and report its output:
 
    ```bash
-   uv run --script ~/.agents/skills/merge/scripts/merge_pr.py [--auto] [target]
+   uv run --script ~/.agents/skills/merge/scripts/merge_pr.py [--auto] [target ...]
    ```
 
    `target` is a PR number, URL, or branch;
    omit it to merge the current branch's PR.
+   Several targets are merged one at a time, in the order given,
+   and a real run stops at the first that is `BLOCKED` or `FAILED`.
    Pass `--auto` only when the user did, or asked for auto-merge in so many words.
    Run the script with `--help` for the other options.
 
@@ -57,8 +60,10 @@ and merge exactly one pull request per invocation.
    - `FAILED` — `gh pr merge` was attempted and did not land, or `gh` errored.
      Relay the error text verbatim.
      Do not retry by hand or with another method.
+   - `NOT_ATTEMPTED` — an earlier PR in the same run stopped it.
+     Say which PRs were left untouched.
 
-Exit codes: `0` for `MERGED`, `QUEUED`, and the dry runs; `2` for `BLOCKED`; `1` for `FAILED`.
+Exit codes: `1` if any PR is `FAILED`; otherwise `2` if any is `BLOCKED` or `NOT_ATTEMPTED`; otherwise `0`.
 
 ## Guarantees
 

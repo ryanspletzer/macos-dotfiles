@@ -246,3 +246,51 @@ def test_exit_codes(mp):
     assert mp.EXIT_CODES["FAILED"] == 1
     for name in ("MERGED", "QUEUED", "WOULD_MERGE", "WOULD_QUEUE"):
         assert mp.EXIT_CODES[name] == 0
+
+
+def _args(mp, *argv):
+    return mp.parse_args(list(argv))
+
+
+def _runner(outcomes):
+    seen = []
+
+    def fake(args):
+        seen.append(args.target)
+        return {"outcome": outcomes[args.target], "notes": []}
+
+    return fake, seen
+
+
+def test_no_target_runs_once_for_current_branch(mp):
+    fake, seen = _runner({"": "MERGED"})
+    results = mp.run_all(_args(mp), fake)
+    assert seen == [""]
+    assert [r["outcome"] for r in results] == ["MERGED"]
+
+
+def test_targets_run_in_order_and_dedupe(mp):
+    fake, seen = _runner({"91": "MERGED", "92": "MERGED"})
+    mp.run_all(_args(mp, "91", "92", "91"), fake)
+    assert seen == ["91", "92"]
+
+
+def test_run_stops_at_first_blocked_or_failed(mp):
+    fake, seen = _runner({"91": "MERGED", "92": "BLOCKED", "93": "MERGED"})
+    results = mp.run_all(_args(mp, "91", "92", "93"), fake)
+    assert seen == ["91", "92"]
+    assert [r["outcome"] for r in results] == ["MERGED", "BLOCKED", "NOT_ATTEMPTED"]
+    assert "93" in results[2]["notes"][0]
+
+
+def test_dry_run_evaluates_every_target(mp):
+    fake, seen = _runner({"91": "BLOCKED", "92": "WOULD_MERGE"})
+    results = mp.run_all(_args(mp, "--dry-run", "91", "92"), fake)
+    assert seen == ["91", "92"]
+    assert [r["outcome"] for r in results] == ["BLOCKED", "WOULD_MERGE"]
+
+
+def test_overall_exit_code(mp):
+    assert mp.overall_exit_code(["MERGED", "QUEUED"]) == 0
+    assert mp.overall_exit_code(["MERGED", "BLOCKED", "NOT_ATTEMPTED"]) == 2
+    assert mp.overall_exit_code(["MERGED", "FAILED", "NOT_ATTEMPTED"]) == 1

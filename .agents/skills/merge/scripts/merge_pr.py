@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""Merge exactly one GitHub pull request once it is ready.
+"""Merge GitHub pull requests once they are ready, one at a time.
 
 Resolves the PR (the argument, or the current branch's), checks readiness,
 picks the merge method the repository's rules call for, merges (or queues
@@ -11,7 +11,9 @@ auto-merge with ``--auto``) via the ``gh`` CLI, verifies the result by
 re-reading the PR from GitHub, and syncs the local clone when it is one.
 All decisions live in pure functions; ``gh`` and ``git`` calls live in thin
 wrappers. Exactly one outcome is reported: MERGED, QUEUED, WOULD_MERGE,
-WOULD_QUEUE, BLOCKED, or FAILED.
+WOULD_QUEUE, BLOCKED, or FAILED. Several targets are handled strictly in
+order; a real run stops at the first BLOCKED or FAILED one and reports the
+rest as NOT_ATTEMPTED.
 """
 
 from __future__ import annotations
@@ -44,7 +46,9 @@ EXIT_CODES = {
     "WOULD_QUEUE": 0,
     "BLOCKED": 2,
     "FAILED": 1,
+    "NOT_ATTEMPTED": 2,
 }
+STOPPING_OUTCOMES = {"BLOCKED", "FAILED"}
 UNKNOWN_RETRIES = 3
 UNKNOWN_DELAY_SECONDS = 3
 
@@ -566,14 +570,18 @@ def format_report(result: dict[str, Any]) -> str:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse command-line arguments."""
     parser = argparse.ArgumentParser(
-        description="Merge one GitHub pull request once it is ready.",
-        epilog="Exit codes: 0 MERGED/QUEUED/WOULD_*, 2 BLOCKED, 1 FAILED.",
+        description="Merge GitHub pull requests once they are ready, one at a time.",
+        epilog="Exit codes: 1 if any PR FAILED, else 2 if any BLOCKED or not attempted, else 0.",
     )
     parser.add_argument(
-        "target",
-        nargs="?",
-        default="",
-        help="PR number, URL, or branch (default: the current branch's PR).",
+        "targets",
+        nargs="*",
+        metavar="target",
+        help=(
+            "PR number, URL, or branch (default: the current branch's PR). Several may be "
+            "given: they are merged one at a time, in order, and the run stops at the first "
+            "that is BLOCKED or FAILED."
+        ),
     )
     parser.add_argument(
         "--auto",
@@ -629,15 +637,69 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def unique_targets(targets: list[str]) -> list[str]:
+    """Drop repeated targets, keeping the first occurrence and the given order."""
+    return list(dict.fromkeys(targets))
+
+
+def overall_exit_code(outcomes: list[str]) -> int:
+    """Exit 1 if any PR FAILED, else 2 if any was BLOCKED or not attempted, else 0."""
+    codes = {EXIT_CODES[outcome] for outcome in outcomes}
+    if 1 in codes:
+        return 1
+    return 2 if 2 in codes else 0
+
+
+def run_all(
+    args: argparse.Namespace,
+    runner: Any = None,
+) -> list[dict[str, Any]]:
+    """Run each target in order, one full merge at a time.
+
+    A real run stops at the first BLOCKED or FAILED pull request and records
+    the rest as NOT_ATTEMPTED. A dry run changes nothing, so it evaluates
+    every target. Each target is re-read from GitHub when its turn comes, so
+    it sees the effect of the merges before it.
+    """
+    runner = runner or run
+    results: list[dict[str, Any]] = []
+    stopped = False
+    for target in unique_targets(args.targets) or [""]:
+        if stopped:
+            skipped = new_result()
+            skipped["outcome"] = "NOT_ATTEMPTED"
+            skipped["notes"].append(
+                f"{target}: not attempted because an earlier PR stopped the run"
+            )
+            results.append(skipped)
+            continue
+        result = runner(argparse.Namespace(**{**vars(args), "target": target}))
+        results.append(result)
+        if not args.dry_run and result["outcome"] in STOPPING_OUTCOMES:
+            stopped = True
+    return results
+
+
+def format_summary(results: list[dict[str, Any]]) -> str:
+    """One line counting the outcomes of a multi-target run."""
+    counts: dict[str, int] = {}
+    for result in results:
+        counts[result["outcome"]] = counts.get(result["outcome"], 0) + 1
+    parts = ", ".join(f"{name}: {count}" for name, count in counts.items())
+    return f"{len(results)} pull requests. {parts}"
+
+
 def main() -> None:
-    """Entry point: merge one PR and report."""
+    """Entry point: merge the named PRs one at a time and report."""
     args = parse_args()
-    result = run(args)
+    results = run_all(args)
     if args.json:
-        print(json.dumps(result, indent=2))
+        print(json.dumps(results[0] if len(results) == 1 else results, indent=2))
     else:
-        print(format_report(result))
-    sys.exit(EXIT_CODES[result["outcome"]])
+        print("\n\n".join(format_report(result) for result in results))
+        if len(results) > 1:
+            print("\n" + format_summary(results))
+    sys.exit(overall_exit_code([result["outcome"] for result in results]))
 
 
 if __name__ == "__main__":
