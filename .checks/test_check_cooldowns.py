@@ -101,7 +101,7 @@ def test_pnpm_weak(cc, tmp_path):
 
 
 NUGET_TMPL = (
-    '<configuration><packageSources>'
+    "<configuration><packageSources>"
     '<add key="nuget.org" value="https://api.nuget.org/v3/index.json"{attr} />'
     "</packageSources></configuration>"
 )
@@ -125,7 +125,10 @@ def test_nuget_silent_without_nuget_org_source(cc, tmp_path):
     write(
         tmp_path,
         ".nuget/NuGet/NuGet.Config",
-        '<configuration><packageSources><add key="corp" value="x" /></packageSources></configuration>',
+        (
+            '<configuration><packageSources><add key="corp" value="x" />'
+            "</packageSources></configuration>"
+        ),
     )
     assert cc.check_nuget(tmp_path, 3) == []
 
@@ -333,9 +336,7 @@ def test_workflow_npx_ungated(cc, tmp_path):
     assert verdicts(out) == ["UNGATED"]
 
 
-@pytest.mark.parametrize(
-    "cmd", ["npm install", "npm i left-pad", "npm exec foo", "npm update"]
-)
+@pytest.mark.parametrize("cmd", ["npm install", "npm i left-pad", "npm exec foo", "npm update"])
 def test_workflow_npm_commands_ungated(cc, tmp_path, cmd):
     assert verdicts(wf(cc, tmp_path, f"  - run: {cmd}\n")) == ["UNGATED"]
 
@@ -491,7 +492,9 @@ def make_repo(root: Path, name: str, owner: str = "ryanspletzer") -> Path:
 def test_main_json_shape_and_owner_filter(cc, tmp_path, capsys):
     mine = make_repo(tmp_path, "mine")
     write(mine, ".github/workflows/ci.yml", "  - run: npx cowsay\n")
-    write(mine, ".github/dependabot.yml", "updates:\n  - package-ecosystem: npm\n    directory: /\n")
+    write(
+        mine, ".github/dependabot.yml", "updates:\n  - package-ecosystem: npm\n    directory: /\n"
+    )
     git("add", ".github", cwd=mine)
     theirs = make_repo(tmp_path, "theirs", owner="someoneelse")
     write(theirs, ".github/workflows/ci.yml", "  - run: npx cowsay\n")
@@ -520,8 +523,9 @@ def test_main_repo_flag_overrides_owner_filter(cc, tmp_path, capsys):
     theirs = make_repo(tmp_path, "theirs", owner="someoneelse")
     write(theirs, ".github/workflows/ci.yml", "  - run: npx cowsay\n")
     git("add", ".github", cwd=theirs)
-    cc.main(["--json", "--no-machine", "--no-home", "--repo", "theirs",
-             "--git-root", str(tmp_path)])
+    cc.main(
+        ["--json", "--no-machine", "--no-home", "--repo", "theirs", "--git-root", str(tmp_path)]
+    )
     assert verdicts(json.loads(capsys.readouterr().out)) == ["UNGATED"]
 
 
@@ -585,11 +589,18 @@ def test_workflow_bunx_package_pinned_in_bun_lock_is_local(cc, tmp_path):
 def test_workflow_npx_package_pinned_in_package_lock_is_local(cc, tmp_path):
     files = {
         "package-lock.json": json.dumps(
-            {"packages": {"node_modules/@vscode/vsce": {}, "node_modules/a/node_modules/semver": {}}}
+            {
+                "packages": {
+                    "node_modules/@vscode/vsce": {},
+                    "node_modules/a/node_modules/semver": {},
+                }
+            }
         )
     }
     # a nested copy (a/node_modules/semver) is not on npx's bin path
-    body = "  - run: npx @vscode/vsce package\n  - run: npx semver 1.2.3\n  - run: npx ovsx publish\n"
+    body = (
+        "  - run: npx @vscode/vsce package\n  - run: npx semver 1.2.3\n  - run: npx ovsx publish\n"
+    )
     out = wf(cc, tmp_path, body, files=files)
     assert verdicts(out) == ["OK", "UNGATED", "UNGATED"]
 

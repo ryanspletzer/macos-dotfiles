@@ -6,6 +6,7 @@ uv tool install/run/upgrade, uv run --with, and uv pip install must be
 given the flag explicitly. The last two read project config, so they
 pass when the project already sets exclude-newer.
 """
+
 import json
 import os
 import re
@@ -38,9 +39,7 @@ def command_tokens(segment):
             i += 1
         elif tok == "timeout":
             i += 1
-            while i < len(tokens) and (
-                tokens[i].startswith("-") or re.match(r"\d", tokens[i])
-            ):
+            while i < len(tokens) and (tokens[i].startswith("-") or re.match(r"\d", tokens[i])):
                 i += 1
         else:
             break

@@ -28,9 +28,7 @@ ANALYZED_FILES = [
     f"{MODULE_DIR}/Profile.Tests.ps1",
 ]
 
-pytestmark = pytest.mark.skipif(
-    shutil.which("pwsh") is None, reason="pwsh not installed"
-)
+pytestmark = pytest.mark.skipif(shutil.which("pwsh") is None, reason="pwsh not installed")
 
 
 def pwsh(script, timeout=180):
@@ -64,9 +62,7 @@ def test_scriptanalyzer_clean(path):
 
 
 def test_module_manifest_is_valid():
-    proc = pwsh(
-        f"Test-ModuleManifest '{MODULE_DIR}/Profile.psd1' -ErrorAction Stop | Out-Null"
-    )
+    proc = pwsh(f"Test-ModuleManifest '{MODULE_DIR}/Profile.psd1' -ErrorAction Stop | Out-Null")
     assert proc.returncode == 0, proc.stderr
 
 

@@ -87,7 +87,7 @@ def test_gate_defers_on_malformed_json():
 def test_filter_rewrites_simple_test_run():
     payload = {
         "tool_name": "Shell",
-        "tool_input": {"command": "uv run pytest -q", "cwd": "/tmp"},
+        "tool_input": {"command": "uv run pytest -q", "cwd": "/tmp"},  # noqa: S108 - literal cwd value in a test payload
     }
     out = output(run_hook(FILTER, payload))
     assert out["permission"] == "allow"
@@ -95,7 +95,7 @@ def test_filter_rewrites_simple_test_run():
     assert "( uv run pytest -q )" in new_cmd
     assert "exit $__rc" in new_cmd
     # other tool_input keys survive the rewrite
-    assert out["updated_input"]["cwd"] == "/tmp"
+    assert out["updated_input"]["cwd"] == "/tmp"  # noqa: S108 - literal cwd value in a test payload
 
 
 @pytest.mark.parametrize(

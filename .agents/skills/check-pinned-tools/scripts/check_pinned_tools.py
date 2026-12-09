@@ -50,34 +50,22 @@ from typing import Any
 
 # --- Regexes -----------------------------------------------------------------
 
-ACTION_USES_RE = re.compile(
-    r"^\s*(?:-\s+)?uses:\s*([^@\s]+)@(\S+)(\s*#.*)?\s*$"
-)
+ACTION_USES_RE = re.compile(r"^\s*(?:-\s+)?uses:\s*([^@\s]+)@(\S+)(\s*#.*)?\s*$")
 VERSION_COMMENT_RE = re.compile(r"^([vV]?\d+(?:\.\d+)*)\b")
 SHA_RE = re.compile(r"^[0-9a-fA-F]{40}$")
 
-SETUP_UV_USES_RE = re.compile(
-    r"^(\s*(?:-\s+)?uses:\s*astral-sh/setup-uv@)(\S+)(\s*#.*)?$"
-)
+SETUP_UV_USES_RE = re.compile(r"^(\s*(?:-\s+)?uses:\s*astral-sh/setup-uv@)(\S+)(\s*#.*)?$")
 UV_VERSION_RE = re.compile(r'^\s*UV_VERSION:\s*["\']?(\d+\.\d+\.\d+)')
 WITH_VERSION_RE = re.compile(r'^\s*version:\s*["\']?(\d+\.\d+\.\d+)')
 
-WORKFLOW_EXCLUDE_NEWER_RE = re.compile(
-    r'^\s*UV_EXCLUDE_NEWER:\s*["\']?(\d{4}-\d{2}-\d{2})'
-)
-TOML_EXCLUDE_NEWER_RE = re.compile(
-    r'^\s*exclude-newer\s*=\s*["\'](\d{4}-\d{2}-\d{2})'
-)
+WORKFLOW_EXCLUDE_NEWER_RE = re.compile(r'^\s*UV_EXCLUDE_NEWER:\s*["\']?(\d{4}-\d{2}-\d{2})')
+TOML_EXCLUDE_NEWER_RE = re.compile(r'^\s*exclude-newer\s*=\s*["\'](\d{4}-\d{2}-\d{2})')
 
 PRECOMMIT_REPO_RE = re.compile(r"^\s*-?\s*repo:\s*(\S+)\s*$")
 PRECOMMIT_REV_RE = re.compile(r"^\s*rev:\s*(\S+)\s*$")
-GITHUB_REPO_URL_RE = re.compile(
-    r"^https://github\.com/([^/\s]+)/([^/\s]+?)(?:\.git)?$"
-)
+GITHUB_REPO_URL_RE = re.compile(r"^https://github\.com/([^/\s]+)/([^/\s]+?)(?:\.git)?$")
 
-DEPENDABOT_ACTIONS_RE = re.compile(
-    r'package-ecosystem:\s*["\']?github-actions'
-)
+DEPENDABOT_ACTIONS_RE = re.compile(r'package-ecosystem:\s*["\']?github-actions')
 
 VERDICT_PRECEDENCE = ["OUTDATED", "SHA_MISMATCH", "STALE", "UNKNOWN", "CURRENT"]
 
@@ -101,9 +89,7 @@ def run_gh(args: list[str]) -> str | None:
     global _FIRST_GH_CALL_DONE
     is_first_call = not _FIRST_GH_CALL_DONE
     try:
-        result = subprocess.run(
-            ["gh", *args], capture_output=True, text=True
-        )
+        result = subprocess.run(["gh", *args], capture_output=True, text=True)
     except FileNotFoundError:
         if is_first_call:
             print("error: `gh` CLI not found on PATH", file=sys.stderr)
@@ -124,8 +110,7 @@ def _looks_like_auth_error(stderr: str) -> bool:
     """True if gh's stderr suggests an authentication problem."""
     lowered = stderr.lower()
     return any(
-        needle in lowered
-        for needle in ("auth", "not logged in", "authentication", "credentials")
+        needle in lowered for needle in ("auth", "not logged in", "authentication", "credentials")
     )
 
 
@@ -186,16 +171,12 @@ class ReleaseResolver:
         if key in self._latest_tag:
             return self._latest_tag[key]
 
-        tag = run_gh(
-            ["api", f"repos/{owner}/{repo}/releases/latest", "--jq", ".tag_name"]
-        )
+        tag = run_gh(["api", f"repos/{owner}/{repo}/releases/latest", "--jq", ".tag_name"])
         # Fall back to the tag list when there is no latest release, or when
         # the latest release's tag isn't a plain version (e.g. codeql-action's
         # codeql-bundle-vX.Y.Z releases, which don't match the vN action tags).
         if not tag or not re.match(r"^[vV]?\d+(\.\d+)*$", tag):
-            tags_out = run_gh(
-                ["api", f"repos/{owner}/{repo}/tags", "--jq", ".[].name"]
-            )
+            tags_out = run_gh(["api", f"repos/{owner}/{repo}/tags", "--jq", ".[].name"])
             fallback = self._pick_highest_tag(tags_out) if tags_out else None
             tag = fallback or tag or None
 
@@ -256,9 +237,7 @@ class ReleaseResolver:
 
 # --- Repo discovery ----------------------------------------------------------
 
-GITHUB_REMOTE_OWNER_RE = re.compile(
-    r"^(?:https://github\.com/|git@github\.com:)([^/\s]+)/"
-)
+GITHUB_REMOTE_OWNER_RE = re.compile(r"^(?:https://github\.com/|git@github\.com:)([^/\s]+)/")
 
 
 def origin_owner(repo_path: Path) -> str | None:
@@ -393,14 +372,17 @@ def check_action_pins(
 
         if SHA_RE.match(ref):
             verdict, latest, note = _evaluate_sha_pin(
-                owner, repo_name, ref, version_comment, latest_tag,
-                latest_version, resolver,
+                owner,
+                repo_name,
+                ref,
+                version_comment,
+                latest_tag,
+                latest_version,
+                resolver,
             )
             current = ref if not version_comment else f"{ref} # {version_comment}"
         else:
-            verdict, latest, note = _evaluate_tag_pin(
-                ref, latest_tag, latest_version
-            )
+            verdict, latest, note = _evaluate_tag_pin(ref, latest_tag, latest_version)
             current = ref
 
         findings.append(
@@ -547,9 +529,7 @@ def _clears_setup_uv_block(line: str) -> bool:
         return True
     if line == line.lstrip():
         return True
-    if "uses:" in line:
-        return True
-    return False
+    return "uses:" in line
 
 
 # --- exclude-newer check -------------------------------------------------
@@ -581,10 +561,7 @@ def check_exclude_newer(
             continue
 
         age_days = (today - pinned_date).days
-        if age_days > stale_days:
-            verdict = "STALE"
-        else:
-            verdict = "CURRENT"
+        verdict = "STALE" if age_days > stale_days else "CURRENT"
         note = f"{age_days} day(s) old"
 
         findings.append(
@@ -631,10 +608,7 @@ def check_precommit(
         repo_m = PRECOMMIT_REPO_RE.match(line)
         if repo_m:
             value = repo_m.group(1)
-            if value in ("local", "meta"):
-                current_repo_url = None
-            else:
-                current_repo_url = value
+            current_repo_url = None if value in ("local", "meta") else value
             continue
 
         rev_m = PRECOMMIT_REV_RE.match(line)
@@ -669,9 +643,7 @@ def check_precommit(
     return findings
 
 
-def _evaluate_precommit_rev(
-    rev: str, latest_tag: str | None
-) -> tuple[str, str | None, str]:
+def _evaluate_precommit_rev(rev: str, latest_tag: str | None) -> tuple[str, str | None, str]:
     """Evaluate a pre-commit hook rev; returns (verdict, latest, note)."""
     if latest_tag is None:
         return "UNKNOWN", None, "could not resolve latest release"
@@ -691,9 +663,7 @@ def _evaluate_precommit_rev(
 # --- Report ----------------------------------------------------------------
 
 
-def print_human_report(
-    findings: list[dict[str, Any]], show_all: bool, stale_days: int
-) -> None:
+def print_human_report(findings: list[dict[str, Any]], show_all: bool, stale_days: int) -> None:
     """Print the grouped, human-readable report to stdout."""
     by_repo: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for finding in findings:
@@ -703,19 +673,13 @@ def print_human_report(
         return (0, "") if name == "home" else (1, name)
 
     for repo in sorted(by_repo, key=repo_sort_key):
-        repo_findings = sorted(
-            by_repo[repo], key=lambda f: (f["file"], f["line"])
-        )
-        visible = [
-            f for f in repo_findings if show_all or f["verdict"] != "CURRENT"
-        ]
+        repo_findings = sorted(by_repo[repo], key=lambda f: (f["file"], f["line"]))
+        visible = [f for f in repo_findings if show_all or f["verdict"] != "CURRENT"]
         if not visible:
             continue
         print(repo)
         for finding in visible:
-            suffix = (
-                " [dependabot-covered]" if finding["dependabot_covered"] else ""
-            )
+            suffix = " [dependabot-covered]" if finding["dependabot_covered"] else ""
             print(
                 f"  {finding['file']}:{finding['line']}"
                 f"  {finding['kind'].upper()}  {finding['name']}"
@@ -732,9 +696,7 @@ def print_human_report(
         if counts[verdict_name]:
             print(f"  {verdict_name}: {counts[verdict_name]}")
 
-    problems = sum(
-        counts[v] for v in ("OUTDATED", "SHA_MISMATCH", "STALE")
-    )
+    problems = sum(counts[v] for v in ("OUTDATED", "SHA_MISMATCH", "STALE"))
     if problems == 0:
         print()
         print("Everything is current.")
@@ -759,8 +721,7 @@ def scan_repo(
         uv_resolver_cache["uv"] = resolver.latest_tag("astral-sh", "uv")
     latest_uv_tag = uv_resolver_cache["uv"]
     latest_uv_version = (
-        latest_uv_tag[1:] if latest_uv_tag and latest_uv_tag.startswith("v")
-        else latest_uv_tag
+        latest_uv_tag[1:] if latest_uv_tag and latest_uv_tag.startswith("v") else latest_uv_tag
     )
 
     for wf_path in workflow_files(repo_path):
@@ -771,19 +732,25 @@ def scan_repo(
 
         findings.extend(
             check_action_pins(
-                repo_label, repo_path, wf_path, lines, resolver,
+                repo_label,
+                repo_path,
+                wf_path,
+                lines,
+                resolver,
                 dependabot_covered,
             )
         )
-        findings.extend(
-            check_uv_versions(
-                repo_label, repo_path, wf_path, lines, latest_uv_version
-            )
-        )
+        findings.extend(check_uv_versions(repo_label, repo_path, wf_path, lines, latest_uv_version))
         findings.extend(
             check_exclude_newer(
-                repo_label, repo_path, wf_path, lines,
-                WORKFLOW_EXCLUDE_NEWER_RE, "UV_EXCLUDE_NEWER", stale_days, today,
+                repo_label,
+                repo_path,
+                wf_path,
+                lines,
+                WORKFLOW_EXCLUDE_NEWER_RE,
+                "UV_EXCLUDE_NEWER",
+                stale_days,
+                today,
             )
         )
 
@@ -797,8 +764,14 @@ def scan_repo(
             continue
         findings.extend(
             check_exclude_newer(
-                repo_label, repo_path, toml_path, lines,
-                TOML_EXCLUDE_NEWER_RE, "exclude-newer", stale_days, today,
+                repo_label,
+                repo_path,
+                toml_path,
+                lines,
+                TOML_EXCLUDE_NEWER_RE,
+                "exclude-newer",
+                stale_days,
+                today,
             )
         )
 
@@ -863,9 +836,7 @@ def main() -> None:
 
     git_root = Path(args.git_root).expanduser()
     repo_filter = set(args.repo) if args.repo else None
-    include_home = not args.no_home and (
-        repo_filter is None or "home" in repo_filter
-    )
+    include_home = not args.no_home and (repo_filter is None or "home" in repo_filter)
 
     owner = None if args.all_repos else args.owner
     repos = discover_repos(git_root, include_home, repo_filter, owner)
@@ -878,15 +849,17 @@ def main() -> None:
     for repo_label, repo_path in repos:
         findings.extend(
             scan_repo(
-                repo_label, repo_path, resolver, uv_resolver_cache,
-                args.stale_days, today,
+                repo_label,
+                repo_path,
+                resolver,
+                uv_resolver_cache,
+                args.stale_days,
+                today,
             )
         )
 
     if args.json:
-        findings_sorted = sorted(
-            findings, key=lambda f: (f["repo"], f["file"], f["line"])
-        )
+        findings_sorted = sorted(findings, key=lambda f: (f["repo"], f["file"], f["line"]))
         print(json.dumps(findings_sorted, indent=2))
         return
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Enforce using 'uv venv' instead of 'python -m venv' or 'virtualenv'."""
+
 import json
 import os
 import re
@@ -17,8 +18,8 @@ command = strip_quoted_content(command)
 
 # Patterns for non-uv venv creation
 patterns = [
-    r'\bpython3?(?:\.\d+)?\s+-m\s+venv\b',  # python -m venv, python3 -m venv, python3.12 -m venv
-    r'\bvirtualenv\b',                        # virtualenv command
+    r"\bpython3?(?:\.\d+)?\s+-m\s+venv\b",  # python -m venv, python3 -m venv, python3.12 -m venv
+    r"\bvirtualenv\b",  # virtualenv command
 ]
 
 for pattern in patterns:

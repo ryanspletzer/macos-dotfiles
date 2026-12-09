@@ -62,9 +62,7 @@ CLOSE_WORKFLOW_PATH = f".github/workflows/{CLOSE_WORKFLOW_ASSET}"
 HTTP_STATUS_RE = re.compile(r"HTTP (\d{3})")
 NOTE_PREFIX = "note: "
 EMPTY_TREE_SHA = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
-EXCEPTIONS_HEADING_RE = re.compile(
-    r"^##\s+House-rule exceptions\s*$", re.IGNORECASE | re.MULTILINE
-)
+EXCEPTIONS_HEADING_RE = re.compile(r"^##\s+House-rule exceptions\s*$", re.IGNORECASE | re.MULTILINE)
 BACKTICK_RE = re.compile(r"`([^`\n]+)`")
 
 
@@ -82,9 +80,7 @@ class GhError(Exception):
 def run_gh(args: list[str]) -> str:
     """Run `gh` with args and return stdout; raise GhError on failure."""
     try:
-        result = subprocess.run(
-            ["gh", *args], capture_output=True, text=True
-        )
+        result = subprocess.run(["gh", *args], capture_output=True, text=True)
     except FileNotFoundError:
         print("error: `gh` CLI not found on PATH", file=sys.stderr)
         sys.exit(2)
@@ -129,10 +125,7 @@ def list_owner_repos(owner: str) -> list[dict[str, Any]]:
     )
     pages = json.loads(out)
     repos = [r for page in pages for r in page]
-    return [
-        r for r in repos
-        if r["owner"]["login"].lower() == owner.lower()
-    ]
+    return [r for r in repos if r["owner"]["login"].lower() == owner.lower()]
 
 
 # --- Checks ----------------------------------------------------------------
@@ -200,9 +193,7 @@ def check_rulesets(
         try:
             details.append(gh_json(f"repos/{owner}/{name}/rulesets/{item['id']}"))
         except GhError as err:
-            msgs.append(
-                f"could not read ruleset {item.get('name')} ({describe(err)})"
-            )
+            msgs.append(f"could not read ruleset {item.get('name')} ({describe(err)})")
 
     named = [d for d in details if d.get("name") == template["name"]]
     if not named and not any("could not read ruleset" in m for m in msgs):
@@ -218,16 +209,15 @@ def check_rulesets(
                 f"ruleset {rs['name']} target is {rs.get('target')!r}, "
                 f"expected {template['target']!r}"
             )
-        include = ((rs.get("conditions") or {}).get("ref_name") or {}).get(
-            "include"
-        ) or []
+        include = ((rs.get("conditions") or {}).get("ref_name") or {}).get("include") or []
         if "~DEFAULT_BRANCH" not in include:
             msgs.append(f"ruleset {rs['name']} does not target ~DEFAULT_BRANCH")
         if rs.get("bypass_actors") != template["bypass_actors"]:
             msgs.append(f"ruleset {rs['name']} has bypass actors")
 
     active = [
-        d for d in details
+        d
+        for d in details
         if d.get("enforcement") == "active"
         and d.get("target") == "branch"
         and covers_branch(d, branch)
@@ -240,20 +230,19 @@ def check_rulesets(
 
     want_methods = next(
         r["parameters"]["allowed_merge_methods"]
-        for r in template["rules"] if r["type"] == "pull_request"
+        for r in template["rules"]
+        if r["type"] == "pull_request"
     )
     for rule in rules:
         if rule.get("type") == "pull_request":
             have = (rule.get("parameters") or {}).get("allowed_merge_methods")
             if have != want_methods:
                 msgs.append(
-                    f"pull_request allowed_merge_methods is {have!r}, "
-                    f"expected {want_methods!r}"
+                    f"pull_request allowed_merge_methods is {have!r}, expected {want_methods!r}"
                 )
     status_rules = [r for r in rules if r.get("type") == "required_status_checks"]
     if status_rules and not any(
-        (r.get("parameters") or {}).get("required_status_checks")
-        for r in status_rules
+        (r.get("parameters") or {}).get("required_status_checks") for r in status_rules
     ):
         msgs.append("required_status_checks lists no checks")
 
@@ -262,9 +251,7 @@ def check_rulesets(
         msgs.append("classic branch protection present; migrate to ruleset")
     except GhError as err:
         if err.status != 404:
-            msgs.append(
-                f"could not read classic branch protection ({describe(err)})"
-            )
+            msgs.append(f"could not read classic branch protection ({describe(err)})")
     return msgs
 
 
@@ -273,9 +260,7 @@ def check_dependabot(owner: str, name: str, paths: set[str]) -> list[str]:
     if ".github/dependabot.yml" not in paths:
         return ["missing .github/dependabot.yml"]
     try:
-        text = gh_get(
-            f"repos/{owner}/{name}/contents/.github/dependabot.yml", raw=True
-        )
+        text = gh_get(f"repos/{owner}/{name}/contents/.github/dependabot.yml", raw=True)
     except GhError as err:
         return [f"could not read .github/dependabot.yml ({describe(err)})"]
     if "github-actions" not in text:
@@ -290,17 +275,15 @@ DEPENDABOT_COOLDOWN_RE = re.compile(
     r"^\s+cooldown:\s*(?:#.*)?\n(?:\s+[a-z-]+:.*\n)*?\s+default-days:\s*(\d+)",
     re.MULTILINE,
 )
-DEPENDABOT_DIRECTORY_RE = re.compile(
-    r"^\s+directory:\s*[\"']?([^\"'\s#]+)", re.MULTILINE
-)
+DEPENDABOT_DIRECTORY_RE = re.compile(r"^\s+directory:\s*[\"']?([^\"'\s#]+)", re.MULTILINE)
 COOLDOWN_DAYS = 3
 
 
 def dependabot_cooldown_findings(text: str) -> list[str]:
     """Every updates entry sets cooldown default-days of at least three."""
-    active = "\n".join(
-        line for line in text.splitlines() if not line.lstrip().startswith("#")
-    ) + "\n"
+    active = (
+        "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#")) + "\n"
+    )
     starts = [(m.start(), m.group(1)) for m in DEPENDABOT_ENTRY_RE.finditer(active)]
     msgs = []
     for i, (start, ecosystem) in enumerate(starts):
@@ -310,9 +293,7 @@ def dependabot_cooldown_findings(text: str) -> list[str]:
         entry = f"{ecosystem} ({directory.group(1)})" if directory else ecosystem
         match = DEPENDABOT_COOLDOWN_RE.search(block)
         if match is None:
-            msgs.append(
-                f".github/dependabot.yml entry {entry} sets no cooldown default-days"
-            )
+            msgs.append(f".github/dependabot.yml entry {entry} sets no cooldown default-days")
         elif int(match.group(1)) < COOLDOWN_DAYS:
             msgs.append(
                 f".github/dependabot.yml entry {entry} cooldown is "
@@ -358,9 +339,7 @@ def check_public(
         for feature, want in security["security_and_analysis"].items():
             have = (have_sa.get(feature) or {}).get("status")
             if have != want["status"]:
-                msgs.append(
-                    f"{feature} is {have!r}, expected {want['status']!r}"
-                )
+                msgs.append(f"{feature} is {have!r}, expected {want['status']!r}")
 
     try:
         gh_get(f"repos/{owner}/{name}/vulnerability-alerts")
@@ -375,13 +354,10 @@ def check_public(
         if (pvr or {}).get("enabled") is not True:
             msgs.append("private vulnerability reporting disabled")
     except GhError as err:
-        msgs.append(
-            f"could not read private vulnerability reporting ({describe(err)})"
-        )
+        msgs.append(f"could not read private vulnerability reporting ({describe(err)})")
 
     license_found = any(
-        p.upper().split(".")[0] in ("LICENSE", "LICENCE", "COPYING")
-        for p in paths if "/" not in p
+        p.upper().split(".")[0] in ("LICENSE", "LICENCE", "COPYING") for p in paths if "/" not in p
     )
     if not license_found:
         msgs.append("missing LICENSE")
@@ -396,12 +372,10 @@ def check_public(
 
 def git_blob_sha(data: bytes) -> str:
     """The SHA-1 git assigns to a blob with this content."""
-    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+    return hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
 
 
-def check_contribution_policy(
-    repo: dict[str, Any], blobs: dict[str, str]
-) -> list[str]:
+def check_contribution_policy(repo: dict[str, Any], blobs: dict[str, str]) -> list[str]:
     """Check 11: a repo closed to outside contributions is consistently so.
 
     A repo is closed when it carries the auto-close workflow or restricts
@@ -417,10 +391,7 @@ def check_contribution_policy(
     if has_workflow or restricted:
         for path in sorted(blobs):
             if path.rsplit("/", 1)[-1].lower().startswith("contributing"):
-                msgs.append(
-                    f"{path} present, but the repo is closed to outside "
-                    "contributions"
-                )
+                msgs.append(f"{path} present, but the repo is closed to outside contributions")
     if has_workflow:
         try:
             want = git_blob_sha((ASSETS_DIR / CLOSE_WORKFLOW_ASSET).read_bytes())
@@ -428,9 +399,7 @@ def check_contribution_policy(
             msgs.append(f"could not read asset {CLOSE_WORKFLOW_ASSET} ({err})")
         else:
             if blobs[CLOSE_WORKFLOW_PATH] != want:
-                msgs.append(
-                    f"{CLOSE_WORKFLOW_PATH} differs from the baseline asset"
-                )
+                msgs.append(f"{CLOSE_WORKFLOW_PATH} differs from the baseline asset")
     return msgs
 
 
@@ -442,7 +411,7 @@ def exception_terms(agents_md: str) -> list[str]:
     m = EXCEPTIONS_HEADING_RE.search(agents_md)
     if not m:
         return []
-    section = agents_md[m.end():]
+    section = agents_md[m.end() :]
     nxt = re.search(r"^#{1,2}\s", section, re.MULTILINE)
     if nxt:
         section = section[: nxt.start()]
@@ -516,17 +485,12 @@ def scan_repo(
         findings += check_root_files(paths)
     except GhError as err:
         if err.status in (404, 409) and is_empty_repo(owner, name, branch):
-            findings.append(
-                f"{NOTE_PREFIX}empty repo (no files on {branch}); "
-                "file checks skipped"
-            )
+            findings.append(f"{NOTE_PREFIX}empty repo (no files on {branch}); file checks skipped")
         else:
             findings.append(f"could not read file tree ({describe(err)})")
 
     if tier == "gated":
-        findings += check_rulesets(
-            owner, name, branch, ruleset, private=not is_public
-        )
+        findings += check_rulesets(owner, name, branch, ruleset, private=not is_public)
         if paths:
             findings += check_dependabot(owner, name, paths)
         findings += check_actions_permissions(owner, name)
@@ -534,9 +498,7 @@ def scan_repo(
         findings += check_public(owner, name, repo, paths, security)
         findings += check_contribution_policy(repo, blobs)
 
-    if "AGENTS.md" in paths and any(
-        not f.startswith(NOTE_PREFIX) for f in findings
-    ):
+    if "AGENTS.md" in paths and any(not f.startswith(NOTE_PREFIX) for f in findings):
         try:
             text = gh_get(f"repos/{owner}/{name}/contents/AGENTS.md", raw=True)
             findings = apply_exceptions(findings, exception_terms(text))
@@ -598,9 +560,7 @@ def main() -> None:
         sys.exit(2)
 
     wanted = {r.lower() for r in args.repo} if args.repo else None
-    cutoff = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(
-        days=args.since_days
-    )
+    cutoff = datetime.datetime.now(datetime.UTC) - datetime.timedelta(days=args.since_days)
     selected = []
     for repo in repos:
         if repo.get("fork") or repo.get("archived"):
@@ -646,10 +606,7 @@ def main() -> None:
             total += len(drift)
 
     print()
-    print(
-        f"Checked {len(selected)} repo(s); {drifted} with drift; "
-        f"{total} finding(s)"
-    )
+    print(f"Checked {len(selected)} repo(s); {drifted} with drift; {total} finding(s)")
     sys.exit(1 if drifted else 0)
 
 

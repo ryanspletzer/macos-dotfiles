@@ -108,8 +108,12 @@ def _numeric_check(
         )
     if number < required:
         return finding(
-            "machine", check, "WEAK", shown,
-            f"{key}={value} {unit}, needs >= {required}", line,
+            "machine",
+            check,
+            "WEAK",
+            shown,
+            f"{key}={value} {unit}, needs >= {required}",
+            line,
         )
     return finding("machine", check, "OK", shown, f"{key}={value} {unit}", line)
 
@@ -123,7 +127,9 @@ def check_npm(home: Path, days: int) -> list[Finding]:
     for lineno, line in enumerate(text.splitlines(), start=1):
         m = re.match(r"^\s*min-release-age\s*=\s*(\S+)", line)
         if m:
-            return [_numeric_check("npm", shown, "min-release-age", m.group(1), days, "days", lineno)]
+            return [
+                _numeric_check("npm", shown, "min-release-age", m.group(1), days, "days", lineno)
+            ]
     return [finding("machine", "npm", "MISSING", shown, "min-release-age is not set")]
 
 
@@ -169,7 +175,7 @@ def check_nuget(home: Path, days: int) -> list[Finding]:
     if text is None:
         return [finding("machine", "nuget", "UNKNOWN", shown, "file is unreadable")]
     try:
-        root = ET.fromstring(text)
+        root = ET.fromstring(text)  # noqa: S314 - parses the user's own NuGet.Config, not untrusted input
     except ET.ParseError as exc:
         return [finding("machine", "nuget", "UNKNOWN", shown, f"XML parse error: {exc}")]
     source = None
@@ -180,9 +186,7 @@ def check_nuget(home: Path, days: int) -> list[Finding]:
     if source is None:
         return []
     value = source.get("minPublishAgeHours")
-    return [
-        _numeric_check("nuget", shown, "minPublishAgeHours", value, days * 24, "hours")
-    ]
+    return [_numeric_check("nuget", shown, "minPublishAgeHours", value, days * 24, "hours")]
 
 
 def check_uv_user_level(home: Path, environ: Mapping[str, str]) -> list[Finding]:
@@ -194,13 +198,17 @@ def check_uv_user_level(home: Path, environ: Mapping[str, str]) -> list[Finding]
     if path.is_file():
         text = _read(path)
         if text is None:
-            found.append(finding("machine", "uv-user-level", "UNKNOWN", shown, "file is unreadable"))
+            found.append(
+                finding("machine", "uv-user-level", "UNKNOWN", shown, "file is unreadable")
+            )
         else:
             try:
                 data = tomllib.loads(text)
             except tomllib.TOMLDecodeError as exc:
                 found.append(
-                    finding("machine", "uv-user-level", "UNKNOWN", shown, f"TOML parse error: {exc}")
+                    finding(
+                        "machine", "uv-user-level", "UNKNOWN", shown, f"TOML parse error: {exc}"
+                    )
                 )
             else:
                 if "exclude-newer" in data:
@@ -267,8 +275,14 @@ def check_dependabot(
             where = f"{ecosystem} (directory {directory})" if directory else ecosystem
             if cooldown_idx is None:
                 out.append(
-                    finding(label, "dependabot", "MISSING", rel,
-                            f"{where}: no cooldown block", start + 1)
+                    finding(
+                        label,
+                        "dependabot",
+                        "MISSING",
+                        rel,
+                        f"{where}: no cooldown block",
+                        start + 1,
+                    )
                 )
                 continue
             base = _indent(lines[cooldown_idx])
@@ -286,18 +300,31 @@ def check_dependabot(
                     break
             if value is None:
                 out.append(
-                    finding(label, "dependabot", "UNKNOWN", rel,
-                            f"{where}: cooldown has no readable default-days", cooldown_idx + 1)
+                    finding(
+                        label,
+                        "dependabot",
+                        "UNKNOWN",
+                        rel,
+                        f"{where}: cooldown has no readable default-days",
+                        cooldown_idx + 1,
+                    )
                 )
             elif value < days:
                 out.append(
-                    finding(label, "dependabot", "WEAK", rel,
-                            f"{where}: default-days {value}, needs >= {days}", value_line)
+                    finding(
+                        label,
+                        "dependabot",
+                        "WEAK",
+                        rel,
+                        f"{where}: default-days {value}, needs >= {days}",
+                        value_line,
+                    )
                 )
             else:
                 out.append(
-                    finding(label, "dependabot", "OK", rel,
-                            f"{where}: default-days {value}", value_line)
+                    finding(
+                        label, "dependabot", "OK", rel, f"{where}: default-days {value}", value_line
+                    )
                 )
     return out
 
@@ -325,9 +352,7 @@ def _exclude_newer(path: Path, is_pyproject: bool) -> tuple[str, str]:
     return "absent", ""
 
 
-def check_uv_project(
-    repo_path: Path, tracked: list[str], label: str = "repo"
-) -> list[Finding]:
+def check_uv_project(repo_path: Path, tracked: list[str], label: str = "repo") -> list[Finding]:
     """Each tracked uv.lock needs exclude-newer in its sibling pyproject/uv.toml."""
     out: list[Finding] = []
     for rel in sorted(tracked):
@@ -348,8 +373,13 @@ def check_uv_project(
             out.append(finding(label, "uv-project", "UNKNOWN", err[0], err[1]))
         else:
             out.append(
-                finding(label, "uv-project", "MISSING", pyproject_rel,
-                        "no exclude-newer in sibling pyproject.toml or uv.toml")
+                finding(
+                    label,
+                    "uv-project",
+                    "MISSING",
+                    pyproject_rel,
+                    "no exclude-newer in sibling pyproject.toml or uv.toml",
+                )
             )
     return out
 
@@ -570,9 +600,8 @@ def check_workflows(
                         gate = "runs the locked local install"
                     elif bunfig_ok:
                         gate = "repo bunfig.toml sets minimumReleaseAge"
-                elif family == "pnpm":
-                    if pnpm_ok:
-                        gate = "repo pnpm-workspace.yaml sets minimumReleaseAge"
+                elif family == "pnpm" and pnpm_ok:
+                    gate = "repo pnpm-workspace.yaml sets minimumReleaseAge"
                 results.append((gate is not None, gate or ""))
             if not results:
                 continue
@@ -589,9 +618,7 @@ def check_workflows(
 
 # --- Repo discovery ---------------------------------------------------------------
 
-GITHUB_REMOTE_OWNER_RE = re.compile(
-    r"^(?:https://github\.com/|git@github\.com:)([^/\s]+)/"
-)
+GITHUB_REMOTE_OWNER_RE = re.compile(r"^(?:https://github\.com/|git@github\.com:)([^/\s]+)/")
 
 
 def origin_owner(repo_path: Path) -> str | None:

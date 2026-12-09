@@ -168,11 +168,7 @@ def report_env_drift():
 
     path_drift = path_segment_report(table)
 
-    secretish = sorted(
-        name
-        for name in set().union(*table.values())
-        if SENSITIVE_NAME.search(name)
-    )
+    secretish = sorted(name for name in set().union(*table.values()) if SENSITIVE_NAME.search(name))
     if secretish:
         print("secret-bearing env vars (values never printed, compared by digest):")
         for name in secretish:

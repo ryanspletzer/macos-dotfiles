@@ -44,9 +44,8 @@ WHOLE_DIR_LINKS = [".cursor/skills", ".gemini/config/skills"]
 
 
 def shared_skills():
-    return sorted(
-        p.name for p in (REPO / SHARED_SKILLS).iterdir() if p.is_dir()
-    )
+    return sorted(p.name for p in (REPO / SHARED_SKILLS).iterdir() if p.is_dir())
+
 
 # Claude/Codex reference shared hooks as ~/.agents/...; Cursor's
 # hooks.json uses ../.agents/... relative to its ~/.cursor location.

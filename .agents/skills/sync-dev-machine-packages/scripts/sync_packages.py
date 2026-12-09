@@ -38,9 +38,7 @@ INDENTED_COMMENT_RE = re.compile(r"^  #")
 
 def run(cmd, **kwargs):
     """Run a command, return stdout, raise on failure."""
-    result = subprocess.run(
-        cmd, capture_output=True, text=True, check=True, **kwargs
-    )
+    result = subprocess.run(cmd, capture_output=True, text=True, check=True, **kwargs)
     return result.stdout
 
 
@@ -108,8 +106,7 @@ def collect_pwsh_modules():
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "(Get-PSResource -ErrorAction SilentlyContinue).Name"
-            " | Sort-Object -Unique",
+            "(Get-PSResource -ErrorAction SilentlyContinue).Name | Sort-Object -Unique",
         ]
     )
     if out is None:
@@ -216,9 +213,7 @@ def insert_items(lines, section, new_values):
                     insert_at -= 1
                 break
         if insert_at is None:
-            insert_at = (
-                last_item_idx + 1 if last_item_idx is not None else header_idx + 1
-            )
+            insert_at = last_item_idx + 1 if last_item_idx is not None else header_idx + 1
         lines.insert(insert_at, format_item(value))
 
 
@@ -246,9 +241,7 @@ def compute_additions(vars_path):
         if section == "homebrew_formulae":
             known |= {formula_basename(v) for v in active + excluded}
             new = [
-                v
-                for v in installed
-                if v.lower() not in known and formula_basename(v) not in known
+                v for v in installed if v.lower() not in known and formula_basename(v) not in known
             ]
         else:
             new = [v for v in installed if v.lower() not in known]
@@ -297,8 +290,7 @@ def make_pr(repo, vars_path, additions, skipped):
         git(repo, "push", "-u", "origin", branch)
 
         body_lines = [
-            "Adds locally installed packages missing from"
-            " `examples/macOS_vars.yaml`,",
+            "Adds locally installed packages missing from `examples/macOS_vars.yaml`,",
             "collected by `sync-dev-machine-packages`.",
             "",
         ]
@@ -314,9 +306,7 @@ def make_pr(repo, vars_path, additions, skipped):
             )
             body_lines.append("")
         if skipped:
-            body_lines.append(
-                "Skipped (tool not available): " + ", ".join(skipped)
-            )
+            body_lines.append("Skipped (tool not available): " + ", ".join(skipped))
         pr_url = run(
             [
                 "gh",
@@ -341,9 +331,7 @@ def make_pr(repo, vars_path, additions, skipped):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument(
-        "--repo", default=str(Path.home() / "git" / "dev-machine-setup")
-    )
+    parser.add_argument("--repo", default=str(Path.home() / "git" / "dev-machine-setup"))
     args = parser.parse_args()
 
     repo = Path(args.repo).expanduser()
