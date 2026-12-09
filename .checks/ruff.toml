@@ -1,0 +1,29 @@
+# Ruff config for the home repo's own Python: hooks, skill scripts, checks.
+#
+# It lives here, not at the repo root, because the root is ~ and a root
+# ruff.toml would apply to every project under the home folder that lacks
+# its own. `make lint` passes this file with --config.
+
+extend = "../.agents/skills/code-baseline/assets/ruff.toml"
+
+# The PEP 723 floor of the standalone scripts.
+target-version = "py311"
+
+[lint]
+ignore = [
+    # Every script here exists to run git, gh, or uv from PATH with
+    # arguments it builds itself; these two fire on each such call.
+    "S603", # subprocess call without shell=True
+    "S607", # starting a process with a partial executable path
+]
+
+[lint.extend-per-file-ignores]
+"**/.checks/*" = [
+    "S101", # pytest asserts
+]
+"**/hooks/**" = [
+    # Hooks run on every tool call and fail open: an error inside one must
+    # never block the agent, so they swallow exceptions on purpose.
+    "S110",   # try-except-pass
+    "SIM105", # contextlib.suppress would change nothing but the spelling
+]

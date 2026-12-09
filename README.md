@@ -37,7 +37,8 @@ To track a new file, add an un-ignore line to `.gitignore` in the matching posit
 ## Verification
 
 ```sh
-make check    # tests, advisory shell drift report, and secrets scan
+make check    # lint, tests, advisory shell drift report, and secrets scan
+make lint     # ruff check and format check on tracked Python files
 make test     # pytest suites: .checks and agent hook tests
 make drift    # alias and env-var drift report across bash, zsh, and fish
 make secrets  # betterleaks scan of git history (skipped if not installed)
