@@ -14,6 +14,12 @@ The values are in `assets/repo-settings.json`.
 - Merge commits only: squash and rebase merging are off.
 - Head branches are deleted on merge.
 - Auto-merge is off.
+  With zero required approvals, the explicit merge is the only human decision point;
+  auto-merge would replace it with whatever is on the branch when the required check goes green.
+  A queued Dependabot pull request would also skip the three-day cool-down
+  that `merge-dependabot-prs` enforces at merge time.
+  CI here runs in about a minute, so waiting costs little.
+  Revisit per repo, as a recorded exception, if its required checks grow past roughly ten minutes.
 - Issues are on; wiki, projects, and discussions are off.
 - Web commit sign-off is not required.
 
