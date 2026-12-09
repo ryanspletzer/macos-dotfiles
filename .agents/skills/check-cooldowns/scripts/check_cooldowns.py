@@ -175,7 +175,7 @@ def check_nuget(home: Path, days: int) -> list[Finding]:
     if text is None:
         return [finding("machine", "nuget", "UNKNOWN", shown, "file is unreadable")]
     try:
-        root = ET.fromstring(text)
+        root = ET.fromstring(text)  # noqa: S314 - parses the user's own NuGet.Config, not untrusted input
     except ET.ParseError as exc:
         return [finding("machine", "nuget", "UNKNOWN", shown, f"XML parse error: {exc}")]
     source = None
@@ -600,9 +600,8 @@ def check_workflows(
                         gate = "runs the locked local install"
                     elif bunfig_ok:
                         gate = "repo bunfig.toml sets minimumReleaseAge"
-                elif family == "pnpm":
-                    if pnpm_ok:
-                        gate = "repo pnpm-workspace.yaml sets minimumReleaseAge"
+                elif family == "pnpm" and pnpm_ok:
+                    gate = "repo pnpm-workspace.yaml sets minimumReleaseAge"
                 results.append((gate is not None, gate or ""))
             if not results:
                 continue

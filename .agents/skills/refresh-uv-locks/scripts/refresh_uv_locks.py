@@ -52,7 +52,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-if sys.version_info < (3, 11):
+if sys.version_info < (3, 11):  # noqa: UP036 - friendly error when run under an older Python
     sys.exit(
         "error: refresh_uv_locks.py needs Python 3.11+ (for tomllib); "
         f"running under {sys.version.split()[0]}"
@@ -476,7 +476,7 @@ def main() -> None:
         if not repo_results:
             print("All uv.lock files are current.")
         else:
-            counts = {o: 0 for o in OUTCOME_ORDER}
+            counts = dict.fromkeys(OUTCOME_ORDER, 0)
             for r in repo_results:
                 counts[r["outcome"]] += 1
             print(f"Done: {len(repo_results)} repo(s) with movement")

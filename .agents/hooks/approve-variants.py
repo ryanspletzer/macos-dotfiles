@@ -48,12 +48,14 @@ To add new safe commands: Add to SAFE_COMMANDS (regex, name)
 
 DEBUG
 -----
-    echo '{"tool_name": "Bash", "tool_input": {"command": "timeout 30 pytest"}}' | python3 ~/.agents/hooks/approve-variants.py
+    echo '{"tool_name": "Bash",
+      "tool_input": {"command": "timeout 30 pytest"}}' |
+      python3 ~/.agents/hooks/approve-variants.py
 """
 
 import json
-import sys
 import re
+import sys
 
 try:
     data = json.load(sys.stdin)
@@ -405,7 +407,7 @@ def check_safe(cmd):
 # ~/.zshrc, ~/.ssh/authorized_keys, or a git hook. File writes outside these
 # temp/null targets fall through to a permission prompt instead of auto-approving.
 WRITE_OK_TARGETS = {"/dev/null", "/dev/stdout", "/dev/stderr"}
-WRITE_OK_PREFIXES = ("/tmp/", "/private/tmp/", "/var/folders/")
+WRITE_OK_PREFIXES = ("/tmp/", "/private/tmp/", "/var/folders/")  # noqa: S108 - matches temp-path prefixes in commands; creates no temp files
 
 
 def _target_is_temp(target):
@@ -467,9 +469,7 @@ def sed_writes_or_execs(core_cmd):
         if re.search(rf"s{d}(?:\\.|[^{d}])*{d}(?:\\.|[^{d}])*{d}[a-zA-Z]*[we]", core_cmd):
             return True
     # GNU 'e' execute command:  ...; e <command>   /   1e <command>
-    if re.search(pos + r"e\s+\S", core_cmd):
-        return True
-    return False
+    return bool(re.search(pos + r"e\s+\S", core_cmd))
 
 
 # --- Main Bash logic ---

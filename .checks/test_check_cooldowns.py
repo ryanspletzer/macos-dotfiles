@@ -125,7 +125,10 @@ def test_nuget_silent_without_nuget_org_source(cc, tmp_path):
     write(
         tmp_path,
         ".nuget/NuGet/NuGet.Config",
-        '<configuration><packageSources><add key="corp" value="x" /></packageSources></configuration>',
+        (
+            '<configuration><packageSources><add key="corp" value="x" />'
+            "</packageSources></configuration>"
+        ),
     )
     assert cc.check_nuget(tmp_path, 3) == []
 

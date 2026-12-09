@@ -529,9 +529,7 @@ def _clears_setup_uv_block(line: str) -> bool:
         return True
     if line == line.lstrip():
         return True
-    if "uses:" in line:
-        return True
-    return False
+    return "uses:" in line
 
 
 # --- exclude-newer check -------------------------------------------------
@@ -563,10 +561,7 @@ def check_exclude_newer(
             continue
 
         age_days = (today - pinned_date).days
-        if age_days > stale_days:
-            verdict = "STALE"
-        else:
-            verdict = "CURRENT"
+        verdict = "STALE" if age_days > stale_days else "CURRENT"
         note = f"{age_days} day(s) old"
 
         findings.append(
@@ -613,10 +608,7 @@ def check_precommit(
         repo_m = PRECOMMIT_REPO_RE.match(line)
         if repo_m:
             value = repo_m.group(1)
-            if value in ("local", "meta"):
-                current_repo_url = None
-            else:
-                current_repo_url = value
+            current_repo_url = None if value in ("local", "meta") else value
             continue
 
         rev_m = PRECOMMIT_REV_RE.match(line)

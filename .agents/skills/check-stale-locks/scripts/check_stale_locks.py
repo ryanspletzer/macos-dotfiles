@@ -52,7 +52,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-if sys.version_info < (3, 11):
+if sys.version_info < (3, 11):  # noqa: UP036 - friendly error when run under an older Python
     sys.exit(
         "error: check_stale_locks.py needs Python 3.11+ (for tomllib); "
         f"running under {sys.version.split()[0]}"
@@ -118,8 +118,8 @@ def classify_bump(old: str, new: str) -> str:
     new_v = parse_version(new)
     if old_v is None or new_v is None:
         return "other"
-    old3 = (old_v + (0, 0, 0))[:3]
-    new3 = (new_v + (0, 0, 0))[:3]
+    old3 = (*old_v, 0, 0, 0)[:3]
+    new3 = (*new_v, 0, 0, 0)[:3]
     if old3[0] != new3[0]:
         return "major"
     if old3[1] != new3[1]:
@@ -612,7 +612,7 @@ def format_package_rows(packages: list[dict[str, Any]], dependabot_covered: bool
     new_w = max(len(c[2]) for c in cells)
 
     lines: list[str] = []
-    for pkg, (old, arrow, new, bump) in zip(packages, cells):
+    for pkg, (old, arrow, new, bump) in zip(packages, cells, strict=False):
         suffix = "  [dependabot-covered]" if pkg["kind"] == "direct" and dependabot_covered else ""
         lines.append(
             f"    {pkg['kind']:<{kind_w}}  {pkg['name']:<{name_w}}  "

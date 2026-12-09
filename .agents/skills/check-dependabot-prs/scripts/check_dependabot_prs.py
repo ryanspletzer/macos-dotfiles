@@ -185,8 +185,8 @@ def run_gh_rest(path: str) -> dict[str, Any] | None:
     Any other failure (rate limit, network, bad output) raises
     `GhLookupError`, so a caller cannot mistake it for "not found".
     """
-    result = subprocess.run(  # noqa: S603
-        ["gh", "api", path],  # noqa: S607
+    result = subprocess.run(
+        ["gh", "api", path],
         capture_output=True,
         text=True,
     )
@@ -413,9 +413,8 @@ def failing_checks(pr: dict[str, Any]) -> list[str]:
         if typename == "CheckRun":
             if context["conclusion"] in FAILING_CHECK_RUN_CONCLUSIONS:
                 names.append(context["name"])
-        elif typename == "StatusContext":
-            if context["state"] in FAILING_STATUS_CONTEXT_STATES:
-                names.append(context["context"])
+        elif typename == "StatusContext" and context["state"] in FAILING_STATUS_CONTEXT_STATES:
+            names.append(context["context"])
     return names
 
 

@@ -64,9 +64,7 @@ def _clears_setup_uv(line):
         return True
     if line == line.lstrip():
         return True
-    if "uses:" in line:
-        return True
-    return False
+    return "uses:" in line
 
 
 def rewrite(text, uv_version, action_sha, action_tag):
@@ -335,7 +333,7 @@ def main():
         print(f"\n{label}:")
         changed = {}
         for f in files:
-            new_text, changes = rewrite(f.read_text(), uv_version, action_sha, action_tag)
+            _new_text, changes = rewrite(f.read_text(), uv_version, action_sha, action_tag)
             if changes:
                 changed[f] = changes
 

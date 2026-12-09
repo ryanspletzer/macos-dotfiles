@@ -372,7 +372,7 @@ def check_public(
 
 def git_blob_sha(data: bytes) -> str:
     """The SHA-1 git assigns to a blob with this content."""
-    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+    return hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
 
 
 def check_contribution_policy(repo: dict[str, Any], blobs: dict[str, str]) -> list[str]:
@@ -560,7 +560,7 @@ def main() -> None:
         sys.exit(2)
 
     wanted = {r.lower() for r in args.repo} if args.repo else None
-    cutoff = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=args.since_days)
+    cutoff = datetime.datetime.now(datetime.UTC) - datetime.timedelta(days=args.since_days)
     selected = []
     for repo in repos:
         if repo.get("fork") or repo.get("archived"):

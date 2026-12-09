@@ -62,7 +62,7 @@ FAIL_PATTERN = (
     r"=+ .*(failed|error))"
 )
 
-log = "/tmp/agent-test-$$.log"
+log = "/tmp/agent-test-$$.log"  # noqa: S108 - shell path in the rewritten command, not a temp file this hook creates
 new_command = (
     f'( {cmd} ) > "{log}" 2>&1; __rc=$?; '
     f"grep -nE -A3 '{FAIL_PATTERN}' \"{log}\" | head -200; "

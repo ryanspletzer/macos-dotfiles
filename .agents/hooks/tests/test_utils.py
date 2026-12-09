@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from _utils import strip_quoted_content  # noqa: E402
+from _utils import strip_quoted_content
 
 
 def test_strips_single_quoted_strings():
