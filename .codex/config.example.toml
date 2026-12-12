@@ -8,6 +8,9 @@
 
 model = "gpt-5.6-terra"
 
+# Keep CLI credentials in the macOS Keychain instead of ~/.codex/auth.json.
+cli_auth_credentials_store = "keyring"
+
 # Built-in TUI status line (no command-backed statusline exists in Codex).
 # Adjust interactively with /statusline. Other item ids: approval-mode,
 # codex-version, pull-request-number, context-remaining,
