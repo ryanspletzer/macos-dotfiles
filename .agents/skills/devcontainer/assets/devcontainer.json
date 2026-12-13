@@ -1,0 +1,15 @@
+{
+  "name": "claude-devcontainer",
+  "image": "ghcr.io/ryanspletzer/claude-devcontainer:latest",
+  "remoteUser": "node",
+  "init": true,
+  "runArgs": [
+    "--cap-add=NET_ADMIN",
+    "--cap-add=NET_RAW"
+  ],
+  "mounts": [
+    "source=claude-code-config-${devcontainerId},target=/home/node/.claude,type=volume"
+  ],
+  "postStartCommand": "sudo /usr/local/bin/init-firewall.sh",
+  "waitFor": "postStartCommand"
+}

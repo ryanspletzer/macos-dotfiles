@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Derive the container's Claude Code settings from the host's.
+#
+# Keeps what is portable (env, the PreToolUse hooks under ~/.agents, model,
+# theme) and drops what is macOS-only or host-specific (sound hooks, the
+# status line, plugins, sandbox and permission paths).
+# Run on the host by claude-box before the container starts.
+set -euo pipefail
+
+src="$HOME/.claude/settings.json"
+out_dir="$HOME/.cache/claude-box"
+out="$out_dir/settings.json"
+
+[[ -f $src ]] || {
+  echo "render-settings: $src not found" >&2
+  exit 1
+}
+
+mkdir -p "$out_dir"
+tmp=$(mktemp "$out_dir/settings.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+
+jq '{
+  env,
+  hooks: { PreToolUse: .hooks.PreToolUse },
+  model,
+  theme,
+  tui
+} | del(.. | nulls)' "$src" >"$tmp"
+
+# Write in place: a rename would change the inode and leave a running
+# container's bind mount pointing at the old file.
+cat "$tmp" >"$out"
