@@ -679,6 +679,126 @@ function Get-GitStatusColored {
     end {}
 }
 
+function Get-GitDiffStaged {
+    [CmdletBinding()]
+    param (
+        [Parameter(ValueFromRemainingArguments)]
+        [string[]]
+        $Arguments
+    )
+
+    begin {}
+
+    process {
+        git diff --cached @Arguments
+    }
+
+    end {}
+}
+
+function Add-GitItem {
+    [CmdletBinding()]
+    param (
+        [Parameter(ValueFromRemainingArguments)]
+        [string[]]
+        $Arguments
+    )
+
+    begin {}
+
+    process {
+        git add @Arguments
+    }
+
+    end {}
+}
+
+function Save-GitCommit {
+    [CmdletBinding()]
+    param (
+        [Parameter(ValueFromRemainingArguments)]
+        [string[]]
+        $Arguments
+    )
+
+    begin {}
+
+    process {
+        git commit @Arguments
+    }
+
+    end {}
+}
+
+function Push-GitBranch {
+    [CmdletBinding()]
+    param (
+        [Parameter(ValueFromRemainingArguments)]
+        [string[]]
+        $Arguments
+    )
+
+    begin {}
+
+    process {
+        git push @Arguments
+    }
+
+    end {}
+}
+
+function Update-GitBranch {
+    [CmdletBinding()]
+    param (
+        [Parameter(ValueFromRemainingArguments)]
+        [string[]]
+        $Arguments
+    )
+
+    begin {}
+
+    process {
+        git pull @Arguments
+    }
+
+    end {}
+}
+
+function Switch-GitBranch {
+    [CmdletBinding()]
+    param (
+        [Parameter(ValueFromRemainingArguments)]
+        [string[]]
+        $Arguments
+    )
+
+    begin {}
+
+    process {
+        git switch @Arguments
+    }
+
+    end {}
+}
+
+function Get-GitBranchAll {
+    [CmdletBinding()]
+    param (
+        [Parameter(ValueFromRemainingArguments)]
+        [string[]]
+        $Arguments
+    )
+
+    begin {}
+
+    process {
+        git branch -a @Arguments
+    }
+
+    end {}
+}
+
+
 function Open-VSCode {
     [CmdletBinding()]
     param (
@@ -878,6 +998,13 @@ New-Alias -Name gd -Value Get-GitDiff
 New-Alias -Name gdc -Value Get-GitDiffColored
 New-Alias -Name gs -Value Get-GitStatus
 New-Alias -Name gsc -Value Get-GitStatusColored
+New-Alias -Name gds -Value Get-GitDiffStaged
+New-Alias -Name ga -Value Add-GitItem
+New-Alias -Name gcom -Value Save-GitCommit
+New-Alias -Name gpu -Value Push-GitBranch
+New-Alias -Name gpl -Value Update-GitBranch
+New-Alias -Name gsw -Value Switch-GitBranch
+New-Alias -Name gba -Value Get-GitBranchAll
 New-Alias -Name code -Value Open-VSCode
 New-Alias -Name cursor-agent -Value Start-CursorAgent
 
@@ -905,6 +1032,13 @@ Export-ModuleMember -Function @(
     'Get-GitDiffColored',
     'Get-GitStatus',
     'Get-GitStatusColored',
+    'Get-GitDiffStaged',
+    'Add-GitItem',
+    'Save-GitCommit',
+    'Push-GitBranch',
+    'Update-GitBranch',
+    'Switch-GitBranch',
+    'Get-GitBranchAll',
     'Open-VSCode',
     'Restart-GlobalProtect',
     'Start-CursorAgent'
@@ -921,6 +1055,13 @@ Export-ModuleMember -Function @(
     'gdc',
     'gs',
     'gsc',
+    'gds',
+    'ga',
+    'gcom',
+    'gpu',
+    'gpl',
+    'gsw',
+    'gba',
     'code',
     'restart_globalprotect',
     'cursor-agent'
