@@ -15,6 +15,7 @@ All shells share consistent aliases and functions:
 - `openremote` - open git remote URL in browser
 - `syncremote` - sync fork from upstream (handles main/master, optional branch deletion)
 - `finder` - open Finder at path
+- `claude-box` - run Claude Code for the current repo inside its devcontainer (the `devcontainer` skill's launcher)
 - `textedit` - open file in TextEdit
 - `caf` - run `caffeinate -disu` (optional `-s` for screensaver)
 - `code` - launch VS Code with selective extensions

@@ -32,7 +32,7 @@ no signing key, SSH key, or GitHub token enters the container.
 
 ## Running a session
 
-From anywhere inside the repo:
+From anywhere inside the repo (Ryan's shells alias the launcher as `claude-box`):
 
 ```bash
 ~/.agents/skills/devcontainer/scripts/claude-box            # start if needed, run claude

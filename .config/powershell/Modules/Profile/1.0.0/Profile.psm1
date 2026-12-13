@@ -983,6 +983,27 @@ function Start-CursorAgent {
     end {}
 }
 
+function Start-ClaudeBox {
+    [CmdletBinding()]
+    param (
+        [Parameter(ValueFromRemainingArguments)]
+        [string[]]
+        $Arguments
+    )
+
+    begin {
+        $claudeBox = Join-Path -Path $HOME -ChildPath '.agents/skills/devcontainer/scripts/claude-box'
+    }
+
+    process {
+        # Runs Claude Code for the current repo inside its devcontainer; the
+        # script itself decides which config to use and layers the mounts.
+        & $claudeBox @Arguments
+    }
+
+    end {}
+}
+
 # Create aliases
 New-Alias -Name openremote -Value Open-GitRemoteUrl
 New-Alias -Name syncremote -Value Sync-GitRemote
@@ -1006,6 +1027,7 @@ New-Alias -Name gsw -Value Switch-GitBranch
 New-Alias -Name gba -Value Get-GitBranchAll
 New-Alias -Name code -Value Open-VSCode
 New-Alias -Name cursor-agent -Value Start-CursorAgent
+New-Alias -Name claude-box -Value Start-ClaudeBox
 
 # Export functions and aliases
 Export-ModuleMember -Function @(
@@ -1040,7 +1062,8 @@ Export-ModuleMember -Function @(
     'Get-GitBranchAll',
     'Open-VSCode',
     'Restart-GlobalProtect',
-    'Start-CursorAgent'
+    'Start-CursorAgent',
+    'Start-ClaudeBox'
 ) -Alias @(
     'openremote',
     'syncremote',
@@ -1063,5 +1086,6 @@ Export-ModuleMember -Function @(
     'gba',
     'code',
     'restart_globalprotect',
-    'cursor-agent'
+    'cursor-agent',
+    'claude-box'
 )
