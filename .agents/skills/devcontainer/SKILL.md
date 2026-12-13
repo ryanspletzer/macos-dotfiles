@@ -71,6 +71,8 @@ To allow extra domains for one repo, bind-mount a read-only `*.txt` file into `/
 ## Changing the image
 
 Edit under `~/git/claude-devcontainer/image`, then run `make check` there.
-`make build` tags `ghcr.io/ryanspletzer/claude-devcontainer:latest` locally;
-the image is not published yet, so a committed config works only on a machine that has built it.
-Claude Code inside the container updates only by rebuilding the image.
+`make build` tags `ghcr.io/ryanspletzer/claude-devcontainer:latest` locally, for trying a change.
+Publishing is a release: a signed `vMAJOR.MINOR.PATCH` tag on `main` runs that repo's `release.yml`,
+which pushes the image to GHCR as the version and `latest`.
+Claude Code inside the container updates only when the image is rebuilt and released.
+After a release, `docker pull` the new `latest` and run `claude-box rebuild` in each repo.

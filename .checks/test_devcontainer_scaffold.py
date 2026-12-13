@@ -167,6 +167,6 @@ def test_json_output_shape(sc, repo, capsys, monkeypatch):
 
 def test_next_steps_printed_only_when_something_changes(sc, repo):
     changed = sc.render(go(sc, repo), apply=False)
-    assert "make -C ~/git/claude-devcontainer build" in changed
+    assert "scripts/claude-box" in changed
     (repo / ".devcontainer.json").write_text("{}\n")
     assert "Next steps" not in sc.render(go(sc, repo), apply=False)

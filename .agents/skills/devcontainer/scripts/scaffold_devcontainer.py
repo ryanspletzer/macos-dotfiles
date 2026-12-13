@@ -40,9 +40,9 @@ NEW_DEVCONTAINER = ".devcontainer/devcontainer.json"
 EXTENSIONS_FILE = ".vscode/extensions.json"
 REMOTE_CONTAINERS = "ms-vscode-remote.remote-containers"
 NEXT_STEPS = (
-    "Next steps (not run): the image is local until it is published, so build it with "
-    "`make -C ~/git/claude-devcontainer build`, then start a session with "
-    "`~/.agents/skills/devcontainer/scripts/claude-box` from inside the repo."
+    "Next steps (not run): start a session with "
+    "`~/.agents/skills/devcontainer/scripts/claude-box` from inside the repo to try the config, "
+    "then commit it in its own pull request."
 )
 
 

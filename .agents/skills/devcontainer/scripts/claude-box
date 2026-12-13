@@ -17,7 +17,6 @@ skill_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 readonly skill_dir
 readonly FALLBACK="$skill_dir/assets/devcontainer.json"
 readonly CACHE="$HOME/.cache/claude-box"
-readonly HOUSE_IMAGE=ghcr.io/ryanspletzer/claude-devcontainer
 
 die() {
   echo "claude-box: $*" >&2
@@ -51,9 +50,6 @@ image=$(jq -r '.configuration.image // empty' <<<"$config")
 [[ -n $image ]] || die "the repo's devcontainer config must name an image (build and compose configs are not supported)"
 [[ $(jq -r '.configuration.remoteUser // empty' <<<"$config") == node ]] ||
   die "the repo's devcontainer config must set remoteUser to node (the base image's user)"
-if [[ $image == "$HOUSE_IMAGE"* ]] && ! docker image inspect "$image" >/dev/null 2>&1; then
-  die "image $image not found locally; run: make -C ~/git/claude-devcontainer build"
-fi
 
 # --- Personal layer --------------------------------------------------------------
 "$skill_dir/scripts/render-settings"
