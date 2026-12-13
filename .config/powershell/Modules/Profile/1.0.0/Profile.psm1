@@ -798,7 +798,6 @@ function Get-GitBranchAll {
     end {}
 }
 
-
 function Open-VSCode {
     [CmdletBinding()]
     param (
