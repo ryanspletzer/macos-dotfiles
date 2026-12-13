@@ -45,6 +45,13 @@ alias gd='git diff'
 alias gdc='git diff --color=always'
 alias gs='git status'
 alias gsc='git -c color.status=always status'
+alias gds='git diff --cached'
+alias ga='git add'
+alias gcom='git commit'
+alias gpu='git push'
+alias gpl='git pull'
+alias gsw='git switch'
+alias gba='git branch -a'
 
 export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
 export FZF_CTRL_T_OPTS="--preview 'bat -n --color=always {}'"
