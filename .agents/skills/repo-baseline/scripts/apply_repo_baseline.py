@@ -15,8 +15,9 @@ mutating call is ``execute``, and the dry-run path never reaches it.
 It shares its helpers (gh wrappers, assets, tier logic, exception terms) with
 the sibling read-only checker ``check_repo_baseline.py``, so both agree on
 what counts as drift and on recorded exceptions. It never modifies or deletes
-an existing ruleset. Exactly one outcome is reported: IN_SYNC, WOULD_APPLY,
-APPLIED, BLOCKED, or FAILED.
+an existing ruleset. It changes the pull request creation policy only when
+asked (``--pull-requests``). Exactly one outcome is reported: IN_SYNC,
+WOULD_APPLY, APPLIED, BLOCKED, or FAILED.
 """
 
 from __future__ import annotations
@@ -44,10 +45,12 @@ BODY_PLACEHOLDER = "@BODY@"
 BODY_FILENAME = "protect-main.ruleset.json"
 SECURITY_ASSET = "repo-security-public.json"
 RULESET_ASSET = "protect-main.ruleset.json"
+PULL_REQUEST_POLICIES = {"all": "all", "collaborators-only": "collaborators_only"}
 DEFAULT_CHECK = "CI Summary"
 OUT_OF_SCOPE = (
     "out of scope (run the checker): standard files, Dependabot config, labels, "
-    "pull request creation policy, default branch name, description and topics."
+    "default branch name, description and topics. The pull request creation policy "
+    "is changed only when --pull-requests is passed."
 )
 
 
@@ -254,6 +257,31 @@ def settings_call(
     return Call(["api", "-X", "PATCH", f"repos/{owner}/{name}", *fields], "repo settings")
 
 
+def pull_request_policy_call(
+    owner: str, name: str, repo: dict[str, Any], choice: str | None
+) -> Call | None:
+    """PATCH the pull request creation policy when one was asked for and it differs.
+
+    A missing key counts as "all", as the checker does. No choice means no call.
+    """
+    if choice is None:
+        return None
+    want = PULL_REQUEST_POLICIES[choice]
+    if repo.get("pull_request_creation_policy", "all") == want:
+        return None
+    return Call(
+        [
+            "api",
+            "-X",
+            "PATCH",
+            f"repos/{owner}/{name}",
+            "-f",
+            f"pull_request_creation_policy={want}",
+        ],
+        "pull request creation policy",
+    )
+
+
 def public_calls(
     owner: str,
     name: str,
@@ -430,6 +458,7 @@ def plan(
     assets: dict[str, dict[str, Any]],
     terms: list[str],
     checks: list[str],
+    pull_requests: str | None = None,
 ) -> Plan:
     """Decide the calls needed to close the gaps; pure, no I/O.
 
@@ -442,6 +471,9 @@ def plan(
     tier = state["tier"]
 
     call = settings_call(owner, name, repo, assets["settings"], terms, notes)
+    if call:
+        result.calls.append(call)
+    call = pull_request_policy_call(owner, name, repo, pull_requests)
     if call:
         result.calls.append(call)
     if is_public_repo(repo):
@@ -559,7 +591,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         return result
 
     result["tier"] = state["tier"]
-    planned = plan(owner, repo, state, assets, state["terms"], args.check or [])
+    planned = plan(owner, repo, state, assets, state["terms"], args.check or [], args.pull_requests)
     result["notes"] = planned.notes
     result["calls"] = planned.calls
     if not planned.calls:
@@ -643,6 +675,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help=(
             "Required status check name for a new protect-main ruleset; repeatable. "
             f"Replaces the template's {DEFAULT_CHECK!r}."
+        ),
+    )
+    parser.add_argument(
+        "--pull-requests",
+        choices=sorted(PULL_REQUEST_POLICIES),
+        help=(
+            "Set who may open pull requests: all, or collaborators-only (closed and "
+            "issues-only repos). Omitted: the policy is left alone."
         ),
     )
     parser.add_argument(

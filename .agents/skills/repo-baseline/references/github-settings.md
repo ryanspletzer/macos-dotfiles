@@ -32,9 +32,10 @@ gh api -X PATCH "repos/OWNER/REPO" --input ~/.agents/skills/repo-baseline/assets
 ## Pull request access (closed and issues-only repos)
 
 The contribution classes are defined in `standard-files.md`.
-Closed and issues-only repos restrict pull request creation to collaborators:
-Settings, General, Features, Pull requests, "Collaborators only"
-(`pull_request_creation_policy` in the REST API).
+Closed and issues-only repos restrict pull request creation to collaborators.
+Set it with `apply_repo_baseline.py --pull-requests collaborators-only`
+(the `pull_request_creation_policy` field in the REST API).
+It is never changed unless that option is passed.
 Never disable pull requests outright; Ryan's own changes go through them.
 There is no matching setting for issues,
 which is why closed repos carry the auto-close workflow.

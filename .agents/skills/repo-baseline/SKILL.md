@@ -60,6 +60,9 @@ Never compose or run `gh api` mutations yourself.
 uv run --script ~/.agents/skills/repo-baseline/scripts/apply_repo_baseline.py --repo NAME
 ```
 
+Pass `--pull-requests collaborators-only` for a closed or issues-only repo,
+or `--pull-requests all` for an open one.
+Omit it to leave the pull request creation policy alone.
 Pass `--check CONTEXT` (repeatable) to set the new ruleset's required status checks
 when the repo has no `CI Summary` job.
 The script never changes an existing `protect-main`; it notes the difference for a manual fix.

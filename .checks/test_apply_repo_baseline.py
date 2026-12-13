@@ -282,7 +282,9 @@ def run_with(ab, monkeypatch, repo, state, apply, executor):
     monkeypatch.setattr(ab, "read_state", lambda owner, name: {"repo": repo})
     monkeypatch.setattr(ab, "read_details", lambda owner, r: state)
     monkeypatch.setattr(ab, "execute", executor)
-    args = argparse.Namespace(repo="demo", owner=OWNER, check=None, apply=apply, json=False)
+    args = argparse.Namespace(
+        repo="demo", owner=OWNER, check=None, pull_requests=None, apply=apply, json=False
+    )
     return ab.run(args)
 
 
@@ -319,3 +321,57 @@ def test_in_sync_and_blocked_outcomes(ab, assets, monkeypatch):
     assert result["outcome"] == "BLOCKED"
     assert ab.EXIT_CODES["BLOCKED"] == 2
     assert ab.EXIT_CODES["FAILED"] == 1
+
+
+PR_PATCH = (
+    "gh api -X PATCH repos/ryanspletzer/demo -f pull_request_creation_policy=collaborators_only"
+)
+
+
+def pr_plan(ab, assets, choice, **repo_overrides):
+    repo = make_repo(assets, **repo_overrides)
+    state = make_state(ab, repo)
+    return ab.plan(OWNER, repo, state, assets, state["terms"], [], choice)
+
+
+def test_pull_requests_omitted_plans_nothing(ab, assets):
+    assert pr_plan(ab, assets, None, pull_request_creation_policy="all").calls == []
+
+
+@pytest.mark.parametrize("overrides", [{"pull_request_creation_policy": "all"}, {}])
+def test_pull_requests_collaborators_only_when_all_or_missing(ab, assets, overrides):
+    plan = pr_plan(ab, assets, "collaborators-only", **overrides)
+    assert commands(plan) == [PR_PATCH]
+    assert plan.calls[0].purpose == "pull request creation policy"
+
+
+def test_pull_requests_already_collaborators_only_is_in_sync(ab, assets, monkeypatch):
+    repo = make_repo(assets, pull_request_creation_policy="collaborators_only")
+    state = make_state(ab, repo)
+    assert ab.plan(OWNER, repo, state, assets, [], [], "collaborators-only").calls == []
+    monkeypatch.setattr(ab, "read_state", lambda owner, name: {"repo": repo})
+    monkeypatch.setattr(ab, "read_details", lambda owner, r: state)
+    args = argparse.Namespace(
+        repo="demo",
+        owner=OWNER,
+        check=None,
+        pull_requests="collaborators-only",
+        apply=False,
+        json=False,
+    )
+    assert ab.run(args)["outcome"] == "IN_SYNC"
+
+
+def test_pull_requests_all_when_collaborators_only(ab, assets):
+    plan = pr_plan(ab, assets, "all", pull_request_creation_policy="collaborators_only")
+    assert commands(plan) == [
+        "gh api -X PATCH repos/ryanspletzer/demo -f pull_request_creation_policy=all"
+    ]
+
+
+def test_pull_requests_patch_is_separate_from_settings_patch(ab, assets):
+    plan = pr_plan(ab, assets, "collaborators-only", has_wiki=True)
+    assert commands(plan) == [
+        "gh api -X PATCH repos/ryanspletzer/demo -F has_wiki=false",
+        PR_PATCH,
+    ]
