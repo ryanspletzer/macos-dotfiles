@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# Run Claude Code for the current repo inside a devcontainer.
+#
+#   claude-box [claude args...]   start the container if needed, then run claude
+#   claude-box shell              open a shell in the container
+#   claude-box firewall           re-run the firewall to refresh allowed addresses
+#   claude-box down               remove the repo's container (the config volume stays)
+#   claude-box rebuild            remove the container, then start a fresh one
+#
+# The base config is the repo's own .devcontainer config when it has one, and
+# the skill's template otherwise. Either way a personal layer is merged on top
+# (instructions, hooks, skills, settings, read-only git internals) and the
+# result is passed with --override-config, so nothing is written to the repo.
+set -euo pipefail
+
+skill_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+readonly skill_dir
+readonly FALLBACK="$skill_dir/assets/devcontainer.json"
+readonly CACHE="$HOME/.cache/claude-box"
+
+die() {
+  echo "claude-box: $*" >&2
+  exit 1
+}
+
+root=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git repository"
+[[ $root != "$HOME" ]] || die "refusing to mount the home folder into a container"
+[[ -d $root/.git ]] || die "worktrees and submodules are not supported (.git must be a directory)"
+
+remove_container() {
+  docker ps -aq --filter "label=devcontainer.local_folder=$root" | while read -r id; do
+    docker rm -f "$id" >/dev/null
+    echo "removed $id"
+  done
+}
+
+if [[ ${1:-} == down ]]; then
+  remove_container
+  exit 0
+fi
+
+# --- Base config ---------------------------------------------------------------
+base=(--workspace-folder "$root")
+if [[ ! -f $root/.devcontainer/devcontainer.json && ! -f $root/.devcontainer.json ]]; then
+  base+=(--override-config "$FALLBACK")
+fi
+config=$(devcontainer read-configuration "${base[@]}" 2>/dev/null) || die "cannot read the devcontainer config"
+
+image=$(jq -r '.configuration.image // empty' <<<"$config")
+[[ -n $image ]] || die "the repo's devcontainer config must name an image (build and compose configs are not supported)"
+[[ $(jq -r '.configuration.remoteUser // empty' <<<"$config") == node ]] ||
+  die "the repo's devcontainer config must set remoteUser to node (the base image's user)"
+
+# --- Personal layer --------------------------------------------------------------
+"$skill_dir/scripts/render-settings"
+
+merged_dir="$CACHE/$(basename "$root")-$(printf '%s' "$root" | shasum | cut -c1-12)"
+merged="$merged_dir/devcontainer.json"
+mkdir -p "$merged_dir"
+
+jq --arg home "$HOME" --arg cache "$CACHE" --arg root "$root" '
+  .workspace.workspaceFolder as $ws
+  | .configuration
+  | del(.configFilePath)
+  | .updateRemoteUserUID = false
+  # One sign-in and one transcript store for every repo, replacing the base config volume.
+  | .mounts = [
+      (.mounts // [])[]
+      | select((if type == "string" then . else "target=\(.target)" end) | test("target=/home/node/\\.claude(,|$)") | not)
+    ] + [
+      "source=claude-box-config,target=/home/node/.claude,type=volume",
+      # Instructions, hooks, and skills: read-only, because the host runs them too.
+      "source=\($home)/.agents,target=/home/node/.agents,type=bind,readonly",
+      "source=\($home)/.agents/skills,target=/home/node/.claude/skills,type=bind,readonly",
+      "source=\($home)/.claude/CLAUDE.md,target=/home/node/.claude/CLAUDE.md,type=bind,readonly",
+      "source=\($cache)/settings.json,target=/home/node/.claude/settings.json,type=bind,readonly",
+      # Anything written to these would run on the host at the next git command.
+      "source=\($root)/.git/hooks,target=\($ws)/.git/hooks,type=bind,readonly",
+      "source=\($root)/.git/config,target=\($ws)/.git/config,type=bind,readonly"
+    ]
+' <<<"$config" >"$merged"
+
+args=(--workspace-folder "$root" --override-config "$merged")
+
+up() {
+  # The result JSON on stdout is noise here; progress and errors go to stderr.
+  devcontainer up "${args[@]}" >/dev/null
+}
+
+case "${1:-}" in
+  rebuild)
+    remove_container
+    up
+    ;;
+  shell)
+    up
+    exec devcontainer exec "${args[@]}" bash
+    ;;
+  firewall)
+    up
+    exec devcontainer exec "${args[@]}" sudo /usr/local/bin/init-firewall.sh
+    ;;
+  *)
+    up
+    exec devcontainer exec "${args[@]}" claude "$@"
+    ;;
+esac

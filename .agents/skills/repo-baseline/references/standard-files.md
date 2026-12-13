@@ -51,5 +51,8 @@ Every public repo falls into one of three classes.
 
 - `CONTRIBUTING.md`: only when the repo invites outside contributions.
 - `CHANGELOG.md`: only when the repo publishes releases.
+- `.devcontainer/devcontainer.json`: only when the repo has a real toolchain worth pinning.
+  Place it with the `devcontainer` skill's scaffold, never by hand;
+  every other repo runs in a container through that skill's launcher with nothing committed.
 - `CODEOWNERS` and a pull request template: not used; Ryan is the sole owner,
   and the pull request body rules live in `~/.agents/AGENTS.md`.
