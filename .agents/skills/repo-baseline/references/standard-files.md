@@ -47,6 +47,17 @@ Every public repo falls into one of three classes.
 - A closed or issues-only repo says so in its `README.md` and carries no `CONTRIBUTING.md`.
 - A repo that is no longer maintained is archived instead.
 
+## Account-wide defaults
+
+Default community health files live once in `ryanspletzer/.github`.
+GitHub applies them to every public repo in the account that lacks its own file of that kind.
+
+- Issue templates come from that repo; do not add `.github/ISSUE_TEMPLATE/` to a repo.
+  The exception is a repo whose outside users need project-specific questions.
+  Its own folder replaces every default, so it restates whatever it still wants.
+- `SECURITY.md` stays in each public repo as well; the checker looks for the file itself.
+- Change the defaults in `ryanspletzer/.github`, never by copying them into a repo.
+
 ## Only when there is a reason
 
 - `CONTRIBUTING.md`: only when the repo invites outside contributions.
