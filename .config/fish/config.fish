@@ -69,6 +69,7 @@ alias gpu='git push'
 alias gpl='git pull'
 alias gsw='git switch'
 alias gba='git branch -a'
+alias glog='git log'
 
 set -gx FZF_DEFAULT_COMMAND 'fd --type f --hidden --follow --exclude .git'
 set -gx FZF_CTRL_T_OPTS "--preview 'bat -n --color=always {}'"

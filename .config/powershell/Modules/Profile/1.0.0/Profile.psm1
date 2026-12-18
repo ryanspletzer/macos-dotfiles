@@ -798,6 +798,23 @@ function Get-GitBranchAll {
     end {}
 }
 
+function Get-GitLog {
+    [CmdletBinding()]
+    param (
+        [Parameter(ValueFromRemainingArguments)]
+        [string[]]
+        $Arguments
+    )
+
+    begin {}
+
+    process {
+        git log @Arguments
+    }
+
+    end {}
+}
+
 function Open-VSCode {
     [CmdletBinding()]
     param (
@@ -1025,6 +1042,7 @@ New-Alias -Name gpu -Value Push-GitBranch
 New-Alias -Name gpl -Value Update-GitBranch
 New-Alias -Name gsw -Value Switch-GitBranch
 New-Alias -Name gba -Value Get-GitBranchAll
+New-Alias -Name glog -Value Get-GitLog
 New-Alias -Name code -Value Open-VSCode
 New-Alias -Name cursor-agent -Value Start-CursorAgent
 New-Alias -Name claude-box -Value Start-ClaudeBox
@@ -1060,6 +1078,7 @@ Export-ModuleMember -Function @(
     'Update-GitBranch',
     'Switch-GitBranch',
     'Get-GitBranchAll',
+    'Get-GitLog',
     'Open-VSCode',
     'Restart-GlobalProtect',
     'Start-CursorAgent',
@@ -1084,6 +1103,7 @@ Export-ModuleMember -Function @(
     'gpl',
     'gsw',
     'gba',
+    'glog',
     'code',
     'restart_globalprotect',
     'cursor-agent',
