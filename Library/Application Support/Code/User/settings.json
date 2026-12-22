@@ -84,7 +84,7 @@
         },
         "editor.tabSize": 2
     },
-    "@azure.argTenant": "346be81d-4a23-45f5-8f84-c65206d69627",
+    "@azure.argTenant": "",
     "csharp.semanticHighlighting.enabled": true,
     "diffEditor.ignoreTrimWhitespace": false,
     "diffEditor.maxComputationTime": 0,
