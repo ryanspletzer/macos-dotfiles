@@ -187,7 +187,7 @@ Language → plugin → applicable repos:
 
 - **TypeScript** — `typescript-lsp@claude-plugins-official`: `vscode-selective-extensions`
   (already enabled in `ryanspletzer.github.io`).
-- **Python** — `pyright-lsp@claude-plugins-official`:
+- **Python** — `ty@claude-code-lsps`:
   `onenote-dump`, `python_koans`, `essential-math-for-data-science`.
 - **PowerShell** — `powershell-editor-services@claude-code-lsps`:
   `PowerShellEX`, `powershell-style`.
