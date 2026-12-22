@@ -5,7 +5,6 @@ description: >-
   (shell, git, tmux, nvim, micro, helix, VS Code, Zed, PowerShell,
   dev environment,
   Claude Code plugins). Use when editing specific config files.
-disable-model-invocation: true
 ---
 
 # Dotfiles Configuration Reference

@@ -36,7 +36,7 @@ HOOK_CONFIGS = [
 SHARED_SKILLS = ".agents/skills"
 
 # Claude Code and Codex keep tool-managed extras beside the shared skills
-# (Claude: humanizer, synced; Codex: .system), so they get one symlink
+# (Claude: synced; Codex: .system), so they get one symlink
 # per skill. Cursor and Antigravity hold nothing else, so their skills
 # dir is a single symlink to the shared tree.
 PER_SKILL_LINK_DIRS = [".claude/skills", ".codex/skills"]

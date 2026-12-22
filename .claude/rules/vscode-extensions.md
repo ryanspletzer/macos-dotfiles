@@ -10,4 +10,4 @@ A shell-level `code` function in each shell config reads this file
 and disables non-recommended extensions automatically.
 
 Always-recommended (language-agnostic) extensions are listed in
-`.claude/vscode-base-extensions.md` — include them in every project.
+`~/.claude/vscode-base-extensions.md` — include them in every project.
