@@ -17,7 +17,7 @@
     "ryanspletzer": {
       "source": {
         "source": "github",
-        "repo": "ryanspletzer/powershell-style"
+        "repo": "ryanspletzer/agent-plugins"
       }
     }
   }
