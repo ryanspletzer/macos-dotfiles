@@ -2,12 +2,12 @@
 
 `.claude/settings.json`:
 
-- **Plugins enabled**: security-guidance, powershell-style, pr-flow
+- **Plugins enabled**: security-guidance, powershell-style, pr-flow, house-baseline
 - **Status line**: oh-my-posh integration (`oh-my-posh claude`)
 - **Audio notifications**: Morse.aiff on stop, Ping.aiff on notification
 - **Topic rules**: `.claude/rules/` (markdown, VS Code extensions;
   markdown rule is path-scoped to `**/*.md`);
-  git workflow lives in `~/.agents/AGENTS.md`
+  git workflow lives in the `house-rules` skill (`house-baseline` plugin)
 
 Instruction files:
 

@@ -6,8 +6,10 @@ and Google Antigravity CLI (`agy`).
 
 ## Shared assets
 
-- `.agents/AGENTS.md` - tool-neutral instruction core
-  (markdown, git workflow, Python packaging, PowerShell);
+- `.agents/AGENTS.md` - tool-neutral instruction core:
+  a pointer to the `house-rules` skill, which holds the rules themselves
+  (markdown, git workflow, Python packaging, PowerShell),
+  plus three hard limits that stay always-on;
   every CLI loads it globally via symlink, import, or hook
 - `AGENTS.md` (home root) - home-repo project notes only;
   Claude Code (2.1.277+) reads it natively when the working directory is `~`
@@ -52,7 +54,9 @@ and Google Antigravity CLI (`agy`).
   `.checks/test_agent_wiring.py` asserts every skill is linked
 - Skills that are not specific to this machine ship as plugins from the
   `ryanspletzer/agent-plugins` marketplace instead
-  (`pr-flow` with `open-pr` and `merge`, and `powershell-style`),
+  (`pr-flow` with `open-pr` and `merge`,
+  `house-baseline` with `house-rules`, `repo-baseline`, and `code-baseline`,
+  and `powershell-style`),
   so cloud sessions and the other CLIs can install them too.
   Claude Code and Copilot CLI enable them in their tracked settings;
   Codex (`codex plugin add`) and Antigravity (`agy plugin install <url>`)

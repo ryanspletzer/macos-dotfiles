@@ -13,9 +13,11 @@
      disable native AGENTS.md loading for every session beneath it.
      Topic rules live in ~/.claude/rules/: vscode-extensions.md
      and markdown.md (path-scoped to **/*.md).
-     The Markdown summary in the global core is intentionally always-on
-     so it applies to brand-new files a path-scoped rule wouldn't catch;
-     full markdown conventions stay in rules/markdown.md.
+     The global core is a pointer to the house-rules skill (house-baseline
+     plugin) plus three always-on hard limits; it tells the agent to load
+     the skill before writing brand-new files, which the path-scoped
+     rules/markdown.md wouldn't catch. Full markdown conventions stay in
+     rules/markdown.md.
      PreToolUse hooks in ~/.agents/hooks/ (wired via settings.json)
      enforce the Python packaging rules. -->
 
