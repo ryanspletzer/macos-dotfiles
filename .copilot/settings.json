@@ -13,7 +13,8 @@
   "enabledPlugins": {
     "powershell-style@ryanspletzer": true,
     "pr-flow@ryanspletzer": true,
-    "house-baseline@ryanspletzer": true
+    "house-baseline@ryanspletzer": true,
+    "dep-hygiene@ryanspletzer": true
   },
   "extraKnownMarketplaces": {
     "ryanspletzer": {
