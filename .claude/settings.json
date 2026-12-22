@@ -101,9 +101,7 @@
     "padding": 0
   },
   "enabledPlugins": {
-    "commit-commands@claude-plugins-official": true,
     "github@claude-plugins-official": false,
-    "markdown-linter-fixer@markdown-linter-fixer-marketplace": true,
     "superpowers@superpowers-marketplace": false,
     "elements-of-style@superpowers-marketplace": false,
     "episodic-memory@superpowers-marketplace": false,

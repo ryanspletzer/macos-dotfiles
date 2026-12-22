@@ -24,7 +24,10 @@ everything else out of git.
 
 ## Notes for agents
 
-- This is a **home folder repo** — be careful with file operations
+- This is a **home folder repo**: almost everything under `~` is ignored, not absent,
+  so a command that acts on ignored or untracked files
+  (`git clean -x`, a recursive delete or move run from `~`)
+  reaches personal files and other repos' clones
 - Use the existing `.gitignore` pattern when adding new tracked files
 - Shell configs are duplicated across bash/zsh/fish/pwsh — keep them in sync
 - The `syncremote` function is for fork workflows
