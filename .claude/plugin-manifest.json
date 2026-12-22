@@ -5,15 +5,13 @@
     "anthropics/claude-plugins-official",
     "davepoon/buildwithclaude",
     "https://github.com/EveryInc/compound-engineering-plugin.git",
-    "obra/superpowers-marketplace",
-    "s2005/markdown-linter-fixer-skill"
+    "obra/superpowers-marketplace"
   ],
   "plugins": [
     "accesslint@accesslint",
     "agents-development-architecture@buildwithclaude",
     "code-review@claude-plugins-official",
     "commands-code-analysis-testing@buildwithclaude",
-    "commit-commands@claude-plugins-official",
     "compound-engineering@every-marketplace",
     "context7@claude-plugins-official",
     "csharp-lsp@claude-plugins-official",
@@ -23,7 +21,6 @@
     "github@claude-plugins-official",
     "gopls-lsp@claude-plugins-official",
     "lua-lsp@claude-plugins-official",
-    "markdown-linter-fixer@markdown-linter-fixer-marketplace",
     "obsidian-skills@buildwithclaude",
     "playwright@claude-plugins-official",
     "powershell-editor-services@claude-code-lsps",

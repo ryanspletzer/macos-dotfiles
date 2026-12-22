@@ -16,8 +16,7 @@ This skill is fully scripted and deterministic.
 The model must not run `gh pr merge` or drive git itself.
 Instead, run the script below and report its output.
 
-Companion to `/commit-commands:commit`, `/commit-commands:commit-push-pr`,
-and the built-in `/ship`:
+Companion to the `open-pr` skill and the built-in `/ship`:
 those get a change into a pull request, this lands it.
 
 Merging is outward-facing and hard to undo.

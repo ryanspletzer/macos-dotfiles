@@ -21,8 +21,9 @@
 
 ## Model delegation
 
-For coding tasks, use your judgement to delegate implementation work
-to a subagent on an appropriately lower-power model:
+When a piece of a coding task is worth handing to a subagent,
+run it on a cheaper model than the main loop:
 `sonnet` for substantive implementation, `haiku` for trivial or mechanical edits.
+Make small or tightly coupled changes directly.
 Keep design, review, auditing, and synthesis in the main loop.
 Rationale and cost context live in `~/.claude/cost-optimization.md`.

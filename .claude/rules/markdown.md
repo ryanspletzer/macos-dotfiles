@@ -5,7 +5,7 @@ paths:
 
 # Markdown
 
-- ALL Markdown output must pass markdownlint-cli2; fix issues automatically,
+- Markdown files must pass markdownlint-cli2; fix issues automatically,
   never ask whether to lint
 - When creating markdownlint config files, use YAML format
   (`.markdownlint.yaml`) instead of JSONC
