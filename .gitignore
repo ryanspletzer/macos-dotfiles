@@ -23,7 +23,6 @@ __pycache__/
 !/.claude/keybindings.json
 !/.claude/settings.json
 !/.claude/skills
-/.claude/skills/humanizer
 /.claude/skills/synced
 !/.claude/output-styles
 /.claude/output-styles/*
