@@ -25,6 +25,7 @@
     "playwright@claude-plugins-official",
     "powershell-editor-services@claude-code-lsps",
     "powershell-style@ryanspletzer",
+    "pr-flow@ryanspletzer",
     "rust-analyzer-lsp@claude-plugins-official",
     "security-guidance@claude-plugins-official",
     "serena@claude-plugins-official",
