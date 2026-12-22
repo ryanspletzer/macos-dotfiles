@@ -5,12 +5,12 @@
     "anthropics/claude-plugins-official",
     "davepoon/buildwithclaude",
     "https://github.com/EveryInc/compound-engineering-plugin.git",
-    "obra/superpowers-marketplace"
+    "obra/superpowers-marketplace",
+    "ryanspletzer/powershell-style"
   ],
   "plugins": [
     "accesslint@accesslint",
     "agents-development-architecture@buildwithclaude",
-    "code-review@claude-plugins-official",
     "commands-code-analysis-testing@buildwithclaude",
     "compound-engineering@every-marketplace",
     "context7@claude-plugins-official",
@@ -24,14 +24,13 @@
     "obsidian-skills@buildwithclaude",
     "playwright@claude-plugins-official",
     "powershell-editor-services@claude-code-lsps",
-    "pr-review-toolkit@claude-plugins-official",
-    "pyright-lsp@claude-plugins-official",
-    "ralph-wiggum@claude-plugins-official",
+    "powershell-style@ryanspletzer",
     "rust-analyzer-lsp@claude-plugins-official",
     "security-guidance@claude-plugins-official",
     "serena@claude-plugins-official",
     "superpowers@superpowers-marketplace",
     "swift-lsp@claude-plugins-official",
+    "ty@claude-code-lsps",
     "typescript-lsp@claude-plugins-official"
   ]
 }

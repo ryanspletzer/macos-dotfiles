@@ -238,7 +238,7 @@
 ;;   brew install \
 ;;     typescript-language-server bash-language-server yaml-language-server \
 ;;     vscode-langservers-extracted dockerfile-language-server prettier \
-;;     gopls ruby-lsp basedpyright lua-language-server taplo marksman \
+;;     gopls ruby-lsp ty lua-language-server taplo marksman \
 ;;     rust-analyzer
 ;;   ruff / markdownlint-cli2 / yamllint / shellcheck: already installed.
 ;;   C#:          dotnet tool install -g csharp-ls   (no brew formula; ~/.dotnet/tools)
@@ -282,10 +282,10 @@
          (markdown-mode      . eglot-ensure)
          (powershell-mode    . eglot-ensure))
   :config
-  ;; Prefer basedpyright + ruby-lsp over eglot's older defaults, and register
+  ;; Prefer ty + ruby-lsp over eglot's older defaults, and register
   ;; servers eglot doesn't ship out of the box (taplo, marksman, PSES).
   (add-to-list 'eglot-server-programs
-               '(python-ts-mode "basedpyright-langserver" "--stdio"))
+               '(python-ts-mode "ty" "server"))
   (add-to-list 'eglot-server-programs
                '(ruby-ts-mode "ruby-lsp"))
   (add-to-list 'eglot-server-programs

@@ -106,7 +106,6 @@
     "elements-of-style@superpowers-marketplace": false,
     "episodic-memory@superpowers-marketplace": false,
     "security-guidance@claude-plugins-official": true,
-    "pyright-lsp@claude-plugins-official": false,
     "typescript-lsp@claude-plugins-official": false,
     "gopls-lsp@claude-plugins-official": false,
     "csharp-lsp@claude-plugins-official": false,
@@ -123,7 +122,8 @@
     "obsidian-skills@buildwithclaude": false,
     "compound-engineering@every-marketplace": false,
     "agents-development-architecture@buildwithclaude": false,
-    "powershell-style@ryanspletzer": true
+    "powershell-style@ryanspletzer": true,
+    "ty@claude-code-lsps": false
   },
   "extraKnownMarketplaces": {
     "ryanspletzer": {
