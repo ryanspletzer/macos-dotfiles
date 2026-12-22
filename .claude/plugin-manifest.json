@@ -6,7 +6,7 @@
     "davepoon/buildwithclaude",
     "https://github.com/EveryInc/compound-engineering-plugin.git",
     "obra/superpowers-marketplace",
-    "ryanspletzer/powershell-style"
+    "ryanspletzer/agent-plugins"
   ],
   "plugins": [
     "accesslint@accesslint",
