@@ -20,6 +20,7 @@
     "frontend-design@claude-plugins-official",
     "github@claude-plugins-official",
     "gopls-lsp@claude-plugins-official",
+    "house-baseline@ryanspletzer",
     "lua-lsp@claude-plugins-official",
     "obsidian-skills@buildwithclaude",
     "playwright@claude-plugins-official",

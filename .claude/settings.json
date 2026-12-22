@@ -125,7 +125,8 @@
     "agents-development-architecture@buildwithclaude": false,
     "powershell-style@ryanspletzer": true,
     "ty@claude-code-lsps": false,
-    "pr-flow@ryanspletzer": true
+    "pr-flow@ryanspletzer": true,
+    "house-baseline@ryanspletzer": true
   },
   "extraKnownMarketplaces": {
     "ryanspletzer": {
