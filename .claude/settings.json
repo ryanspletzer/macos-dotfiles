@@ -1,4 +1,5 @@
 {
+  "syncClaudeAiPlugins": false,
   "env": {
     "DISABLE_AUTOUPDATER": "1"
   },
