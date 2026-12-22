@@ -1,6 +1,5 @@
 {
   "syncClaudeAiPlugins": false,
-  "disableClaudeAiConnectors": true,
   "env": {
     "DISABLE_AUTOUPDATER": "1"
   },
@@ -9,6 +8,7 @@
       "~/.gnupg"
     ]
   },
+  "disableClaudeAiConnectors": true,
   "hooks": {
     "PreToolUse": [
       {
@@ -124,7 +124,8 @@
     "compound-engineering@every-marketplace": false,
     "agents-development-architecture@buildwithclaude": false,
     "powershell-style@ryanspletzer": true,
-    "ty@claude-code-lsps": false
+    "ty@claude-code-lsps": false,
+    "pr-flow@ryanspletzer": true
   },
   "extraKnownMarketplaces": {
     "ryanspletzer": {

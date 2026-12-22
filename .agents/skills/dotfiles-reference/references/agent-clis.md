@@ -50,6 +50,14 @@ and Google Antigravity CLI (`agy`).
   to the whole `.agents/skills/` tree.
   Copilot reads `~/.agents/skills/` natively.
   `.checks/test_agent_wiring.py` asserts every skill is linked
+- Skills that are not specific to this machine ship as plugins from the
+  `ryanspletzer/agent-plugins` marketplace instead
+  (`pr-flow` with `open-pr` and `merge`, and `powershell-style`),
+  so cloud sessions and the other CLIs can install them too.
+  Claude Code and Copilot CLI enable them in their tracked settings;
+  Codex (`codex plugin add`) and Antigravity (`agy plugin install <url>`)
+  keep the install in untracked machine state;
+  Cursor reads Claude Code's plugin cache
 - `.agents/lib/` - shared Python helpers imported by skill scripts
   (currently `repo_discovery.py`, the repo scan behind the check and uv-update skills)
 
