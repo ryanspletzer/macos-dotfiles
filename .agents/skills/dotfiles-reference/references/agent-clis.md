@@ -62,7 +62,10 @@ and Google Antigravity CLI (`agy`).
   Claude Code and Copilot CLI enable them in their tracked settings;
   Codex (`codex plugin add`) and Antigravity (`agy plugin install <url>`)
   keep the install in untracked machine state;
-  Cursor reads Claude Code's plugin cache
+  Cursor reads Claude Code's plugin cache.
+  A `claude-box` container installs nothing:
+  it mounts Claude Code's installed copies read-only and loads them through `CLAUDE_CODE_PLUGIN_DIRS`
+  (see the `devcontainer` skill)
 
 ## Per-tool wiring
 
