@@ -19,7 +19,9 @@ env:
 
 jobs:
   checks:
-    runs-on: macos-latest
+    # Nothing here needs macOS: the shell startup tests, the only ones tied
+    # to the Mac's own toolchain, skip under CI. Ubuntu runners queue faster.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -42,7 +44,12 @@ jobs:
 
       - name: Install verification tools
         run: |
-          brew install shellcheck fish yamllint betterleaks actionlint stylua
+          # Homebrew ships on the Ubuntu image but is not on PATH. It installs
+          # the versions the Mac runs, where apt lags (fish, shellcheck), and
+          # zsh, which macOS has built in.
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          echo "$HOMEBREW_PREFIX/bin" >> "$GITHUB_PATH"
+          brew install shellcheck fish zsh yamllint betterleaks actionlint stylua
           npm install -g --min-release-age=3 markdownlint-cli2
 
       - name: Install PowerShell test modules
