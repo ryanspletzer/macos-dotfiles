@@ -44,9 +44,26 @@ From anywhere inside the repo (Ryan's shells alias the launcher as `claude-box`)
 
 The launcher takes the repo's own config, or the template when there is none,
 and merges a personal layer on top without writing to the repo:
-`~/.agents` (instructions, hooks, skills) and the derived Claude settings, all read-only,
+`~/.agents` (instructions, hooks, skills), the plugin skills, and the derived Claude settings, all read-only,
 one shared sign-in volume, and read-only `.git/hooks` and `.git/config`.
 It refuses to run in `~`, in a worktree, or against a config that builds its own image.
+
+## Plugin skills
+
+The container installs no plugins.
+The launcher mounts the host's installed copies of the `ryanspletzer` marketplace's plugins
+(`~/.claude/plugins/cache/ryanspletzer`) read-only at `/opt/claude-box/plugins`,
+and `scripts/render-settings` sets `CLAUDE_CODE_PLUGIN_DIRS` in the container's settings
+to the installed version of each plugin that the host has enabled.
+Claude Code loads them in place as `<plugin>@inline`,
+so a session has the same skills at the same commits as the host (`house-baseline:house-rules` and the rest),
+with no marketplace, no network, and no plugin cache to write.
+
+- Update plugins on the host; the next `claude-box` run picks up the new versions without a rebuild.
+- A container created before the mount existed needs one `claude-box rebuild`.
+- Plugins from other marketplaces are not passed through.
+- Skills that call `gh` or push (`open-pr` with `--apply`, `merge`) stop at the missing credentials, by design;
+  dry runs and the offline checks work.
 
 ## Adding a committed config
 

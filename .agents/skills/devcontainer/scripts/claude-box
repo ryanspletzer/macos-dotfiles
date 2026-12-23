@@ -9,7 +9,7 @@
 #
 # The base config is the repo's own .devcontainer config when it has one, and
 # the skill's template otherwise. Either way a personal layer is merged on top
-# (instructions, hooks, skills, settings, read-only git internals) and the
+# (instructions, hooks, skills, plugins, settings, read-only git internals) and the
 # result is passed with --override-config, so nothing is written to the repo.
 set -euo pipefail
 
@@ -17,6 +17,10 @@ skill_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 readonly skill_dir
 readonly FALLBACK="$skill_dir/assets/devcontainer.json"
 readonly CACHE="$HOME/.cache/claude-box"
+# The host's installed copies of the house marketplace's plugins, and where the
+# container sees them. Keep both in step with render-settings.
+readonly HOST_PLUGINS="$HOME/.claude/plugins/cache/ryanspletzer"
+readonly BOX_PLUGINS="/opt/claude-box/plugins"
 
 die() {
   echo "claude-box: $*" >&2
@@ -58,7 +62,12 @@ merged_dir="$CACHE/$(basename "$root")-$(printf '%s' "$root" | shasum | cut -c1-
 merged="$merged_dir/devcontainer.json"
 mkdir -p "$merged_dir"
 
-jq --arg home "$HOME" --arg cache "$CACHE" --arg root "$root" '
+# Docker would create a missing bind source as an empty root-owned directory.
+plugins_src=""
+[[ -d $HOST_PLUGINS ]] && plugins_src=$HOST_PLUGINS
+
+jq --arg home "$HOME" --arg cache "$CACHE" --arg root "$root" \
+  --arg plugins_src "$plugins_src" --arg plugins_dst "$BOX_PLUGINS" '
   .workspace.workspaceFolder as $ws
   | .configuration
   | del(.configFilePath)
@@ -77,7 +86,11 @@ jq --arg home "$HOME" --arg cache "$CACHE" --arg root "$root" '
       # Anything written to these would run on the host at the next git command.
       "source=\($root)/.git/hooks,target=\($ws)/.git/hooks,type=bind,readonly",
       "source=\($root)/.git/config,target=\($ws)/.git/config,type=bind,readonly"
-    ]
+    ] + (
+      # Plugin skills: the host installs and updates them, the container only reads.
+      if $plugins_src == "" then []
+      else ["source=\($plugins_src),target=\($plugins_dst),type=bind,readonly"] end
+    )
 ' <<<"$config" >"$merged"
 
 args=(--workspace-folder "$root" --override-config "$merged")

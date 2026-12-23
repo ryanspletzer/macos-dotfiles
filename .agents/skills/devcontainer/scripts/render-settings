@@ -3,11 +3,23 @@
 #
 # Keeps what is portable (env, the PreToolUse hooks under ~/.agents, model,
 # theme) and drops what is macOS-only or host-specific (sound hooks, the
-# status line, plugins, sandbox and permission paths).
+# status line, marketplaces, sandbox and permission paths).
+#
+# Plugins are not installed in the container. The host's installed copies of
+# the enabled plugins from the house marketplace are mounted read-only by
+# claude-box, and CLAUDE_CODE_PLUGIN_DIRS names each one, so Claude Code loads
+# them in place: the same commits as on the host, with no marketplace, no
+# network, and no plugin cache to write.
 # Run on the host by claude-box before the container starts.
 set -euo pipefail
 
+# Keep these three in step with the plugin mount in claude-box.
+readonly MARKETPLACE="ryanspletzer"
+readonly HOST_PLUGINS="$HOME/.claude/plugins/cache/$MARKETPLACE"
+readonly BOX_PLUGINS="/opt/claude-box/plugins"
+
 src="$HOME/.claude/settings.json"
+installed="$HOME/.claude/plugins/installed_plugins.json"
 out_dir="$HOME/.cache/claude-box"
 out="$out_dir/settings.json"
 
@@ -20,8 +32,24 @@ mkdir -p "$out_dir"
 tmp=$(mktemp "$out_dir/settings.XXXXXX")
 trap 'rm -f "$tmp"' EXIT
 
-jq '{
-  env,
+# One container path per enabled house plugin whose installed copy sits under
+# the mounted directory; anything else is left out rather than guessed at.
+plugin_dirs=""
+if [[ -f $installed ]]; then
+  plugin_dirs=$(jq -r --slurpfile installed "$installed" \
+    --arg suffix "@$MARKETPLACE" --arg host "$HOST_PLUGINS/" --arg box "$BOX_PLUGINS/" '
+    [ (.enabledPlugins // {}) | to_entries[]
+      | select(.value == true and (.key | endswith($suffix)))
+      | ($installed[0].plugins[.key] // [])[]
+      | select(.scope == "user")
+      | .installPath
+      | select(startswith($host))
+      | $box + ltrimstr($host)
+    ] | join(":")' "$src")
+fi
+
+jq --arg plugin_dirs "$plugin_dirs" '{
+  env: ((.env // {}) + (if $plugin_dirs == "" then {} else { CLAUDE_CODE_PLUGIN_DIRS: $plugin_dirs } end)),
   hooks: { PreToolUse: .hooks.PreToolUse },
   model,
   theme,
