@@ -1021,6 +1021,90 @@ function Start-ClaudeBox {
     end {}
 }
 
+function Start-ClaudeFable {
+    [CmdletBinding()]
+    param (
+        [Parameter(ValueFromRemainingArguments)]
+        [string[]]
+        $Arguments
+    )
+
+    begin {
+        $claude = (
+            Get-Command claude -CommandType Application -ErrorAction Stop | Select-Object -First 1
+        ).Source
+    }
+
+    process {
+        & $claude --model fable @Arguments
+    }
+
+    end {}
+}
+
+function Start-ClaudeOpus {
+    [CmdletBinding()]
+    param (
+        [Parameter(ValueFromRemainingArguments)]
+        [string[]]
+        $Arguments
+    )
+
+    begin {
+        $claude = (
+            Get-Command claude -CommandType Application -ErrorAction Stop | Select-Object -First 1
+        ).Source
+    }
+
+    process {
+        & $claude --model opus @Arguments
+    }
+
+    end {}
+}
+
+function Start-ClaudeSonnet {
+    [CmdletBinding()]
+    param (
+        [Parameter(ValueFromRemainingArguments)]
+        [string[]]
+        $Arguments
+    )
+
+    begin {
+        $claude = (
+            Get-Command claude -CommandType Application -ErrorAction Stop | Select-Object -First 1
+        ).Source
+    }
+
+    process {
+        & $claude --model sonnet @Arguments
+    }
+
+    end {}
+}
+
+function Start-ClaudeHaiku {
+    [CmdletBinding()]
+    param (
+        [Parameter(ValueFromRemainingArguments)]
+        [string[]]
+        $Arguments
+    )
+
+    begin {
+        $claude = (
+            Get-Command claude -CommandType Application -ErrorAction Stop | Select-Object -First 1
+        ).Source
+    }
+
+    process {
+        & $claude --model haiku @Arguments
+    }
+
+    end {}
+}
+
 # Create aliases
 New-Alias -Name openremote -Value Open-GitRemoteUrl
 New-Alias -Name syncremote -Value Sync-GitRemote
@@ -1046,6 +1130,10 @@ New-Alias -Name glog -Value Get-GitLog
 New-Alias -Name code -Value Open-VSCode
 New-Alias -Name cursor-agent -Value Start-CursorAgent
 New-Alias -Name claude-box -Value Start-ClaudeBox
+New-Alias -Name claudef -Value Start-ClaudeFable
+New-Alias -Name claudeo -Value Start-ClaudeOpus
+New-Alias -Name claudes -Value Start-ClaudeSonnet
+New-Alias -Name claudeh -Value Start-ClaudeHaiku
 
 # Export functions and aliases
 Export-ModuleMember -Function @(
@@ -1082,7 +1170,11 @@ Export-ModuleMember -Function @(
     'Open-VSCode',
     'Restart-GlobalProtect',
     'Start-CursorAgent',
-    'Start-ClaudeBox'
+    'Start-ClaudeBox',
+    'Start-ClaudeFable',
+    'Start-ClaudeOpus',
+    'Start-ClaudeSonnet',
+    'Start-ClaudeHaiku'
 ) -Alias @(
     'openremote',
     'syncremote',
@@ -1107,5 +1199,9 @@ Export-ModuleMember -Function @(
     'code',
     'restart_globalprotect',
     'cursor-agent',
-    'claude-box'
+    'claude-box',
+    'claudef',
+    'claudeo',
+    'claudes',
+    'claudeh'
 )

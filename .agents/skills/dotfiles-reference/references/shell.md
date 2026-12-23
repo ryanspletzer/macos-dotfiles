@@ -16,6 +16,7 @@ All shells share consistent aliases and functions:
 - `syncremote` - sync fork from upstream (handles main/master, optional branch deletion)
 - `finder` - open Finder at path
 - `claude-box` - run Claude Code for the current repo inside its devcontainer (the `devcontainer` skill's launcher)
+- `claudef` / `claudeo` / `claudes` / `claudeh` - run `claude --model` with `fable` / `opus` / `sonnet` / `haiku`
 - `textedit` - open file in TextEdit
 - `caf` - run `caffeinate -disu` (optional `-s` for screensaver)
 - `code` - launch VS Code with selective extensions

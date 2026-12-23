@@ -37,6 +37,10 @@ chruby ruby-3.4.1
 alias pwsh='pwsh -NoLogo'
 alias finder='open -a finder'
 alias claude-box='~/.agents/skills/devcontainer/scripts/claude-box'  # Claude Code in the repo's devcontainer
+alias claudef='claude --model fable'
+alias claudeo='claude --model opus'
+alias claudes='claude --model sonnet'
+alias claudeh='claude --model haiku'
 emacsd() { emacs "$@" & disown; }                 # standalone GUI Emacs
 ec() { emacsclient -c -n -a "" "$@"; }            # GUI frame on the daemon (starts it if needed)
 et() { emacsclient -t -a "" "$@"; }               # terminal frame on the daemon
