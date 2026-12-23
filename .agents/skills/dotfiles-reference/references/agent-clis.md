@@ -56,14 +56,13 @@ and Google Antigravity CLI (`agy`).
   `ryanspletzer/agent-plugins` marketplace instead
   (`pr-flow` with `open-pr` and `merge`,
   `house-baseline` with `house-rules`, `repo-baseline`, and `code-baseline`,
+  `dep-hygiene` with the cool-down, pin, lock, and Dependabot skills,
   and `powershell-style`),
   so cloud sessions and the other CLIs can install them too.
   Claude Code and Copilot CLI enable them in their tracked settings;
   Codex (`codex plugin add`) and Antigravity (`agy plugin install <url>`)
   keep the install in untracked machine state;
   Cursor reads Claude Code's plugin cache
-- `.agents/lib/` - shared Python helpers imported by skill scripts
-  (currently `repo_discovery.py`, the repo scan behind the check and uv-update skills)
 
 ## Per-tool wiring
 
