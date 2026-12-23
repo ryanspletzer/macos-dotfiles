@@ -51,7 +51,9 @@ and Google Antigravity CLI (`agy`).
   `.cursor/skills` and `.gemini/config/skills` are single symlinks
   to the whole `.agents/skills/` tree.
   Copilot reads `~/.agents/skills/` natively.
-  `.checks/test_agent_wiring.py` asserts every skill is linked
+  `.checks/test_agent_wiring.py` asserts every skill is linked.
+  One of them, `sync-agent-plugins`, installs and refreshes the marketplace plugins below
+  in every installed CLI (dry run first)
 - Skills that are not specific to this machine ship as plugins from the
   `ryanspletzer/agent-plugins` marketplace instead
   (`pr-flow` with `open-pr` and `merge`,
