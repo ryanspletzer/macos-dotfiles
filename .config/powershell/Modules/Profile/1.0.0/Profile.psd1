@@ -61,7 +61,11 @@
         'Open-VSCode',
         'Restart-GlobalProtect',
         'Start-CursorAgent',
-        'Start-ClaudeBox'
+        'Start-ClaudeBox',
+        'Start-ClaudeFable',
+        'Start-ClaudeOpus',
+        'Start-ClaudeSonnet',
+        'Start-ClaudeHaiku'
     )
 
     # Cmdlets to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no cmdlets to export.
@@ -95,7 +99,11 @@
         'code',
         'restart_globalprotect',
         'cursor-agent',
-        'claude-box'
+        'claude-box',
+        'claudef',
+        'claudeo',
+        'claudes',
+        'claudeh'
     )
 
     # DSC resources to export from this module
