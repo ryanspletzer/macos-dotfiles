@@ -76,6 +76,13 @@
   "remove_trailing_whitespace_on_save": true,
   "colorize_brackets": true,
 
+  // Inline diagnostics at the end of the line (matches the Error Lens extension)
+  "diagnostics": {
+    "inline": {
+      "enabled": true
+    }
+  },
+
   // Rulers (matches VS Code editor.rulers)
   "wrap_guides": [80, 100, 114, 116, 120],
 
@@ -124,6 +131,7 @@
     "colored-zed-icons-theme": true,
     "csharp": true,
     "emmet": true,
+    "git-firefly": true,
     "html": true,
     "java": true,
     "markdownlint": true,

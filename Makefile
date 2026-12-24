@@ -4,7 +4,7 @@
 #   make lint     ruff check and format check on every tracked Python file
 #   make test     pytest suites: .checks + agent hook tests
 #   make drift    advisory alias/env-var drift report across bash/zsh/fish
-#   make editors  Neovim/Emacs coverage of this repo's VS Code extension list
+#   make editors  Neovim/Emacs/Zed coverage of this repo's VS Code extension list
 #                 (not part of check: a gap is a decision, not a failure)
 #   make secrets  betterleaks scan of git history (skips if not installed)
 

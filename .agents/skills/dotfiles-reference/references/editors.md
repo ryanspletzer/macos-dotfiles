@@ -110,8 +110,8 @@ and Ctrl+C/V/X keep their Vim meanings, so those actions exist only on Cmd.
 ## Editor Coverage Report
 
 `.checks/editor_coverage_report.py` reads a repo's `.vscode/extensions.json`
-and reports, per recommended extension, whether the Neovim and Emacs configs
-have the counterpart: `covered`, `MISSING`, or `not needed`.
+and reports, per recommended extension,
+whether the Neovim, Emacs, and Zed configs have the counterpart: `covered`, `MISSING`, or `not needed`.
 An extension its table does not know is reported as `unmapped`.
 
 - Run `make editors` in `~`, or pass repo directories:
@@ -175,6 +175,13 @@ project-level settings at `.zed/settings.json`:
 
 - **Global**: theme, fonts, editor behavior, language overrides
   (mirrors VS Code settings where possible)
+- **VS Code keys**: `base_keymap` is `VSCode`, so the shortcuts in the key table above
+  work in Zed as they do in VS Code; there is no `keymap.json`
+- **Extensions**: `auto_install_extensions` is the declarative list
+  (themes and icons, C#, Java, PowerShell, HTML, Emmet, Markdown tooling,
+  `typos` spell checking, `git-firefly` for gitignore and other git files)
+- **Diagnostics**: shown inline at the end of the line (`diagnostics.inline`),
+  the counterpart of Error Lens
 - **Project-level**: `project_panel.hide_gitignore` and comprehensive
   `file_scan_exclusions` covering non-dot directories, untracked dotfile
   directories, and untracked dotfiles — uses root-relative paths
