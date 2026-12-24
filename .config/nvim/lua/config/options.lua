@@ -9,3 +9,14 @@ vim.opt.clipboard = "unnamedplus"
 
 -- Use absolute line numbers (disable LazyVim's default relative numbers)
 vim.opt.relativenumber = false
+
+-- VS Code-style editing behaviour ---------------------------------------------
+-- Render whitespace (VS Code: editor.renderWhitespace = all)
+vim.opt.list = true
+vim.opt.listchars = { space = "·", tab = "→ ", trail = "·", nbsp = "␣" }
+
+-- Shift+arrows start a selection; plain arrows end it
+vim.opt.keymodel = "startsel,stopsel"
+
+-- Left/right arrows wrap to the previous/next line
+vim.opt.whichwrap:append("<,>,[,]")

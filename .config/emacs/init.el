@@ -98,15 +98,23 @@
 ;; 4. UI / appearance
 ;; =========================================================================
 ;; Font (GUI only)
-(when (display-graphic-p)
-  (set-face-attribute 'default nil
-                      :family "CaskaydiaCove Nerd Font"
-                      :height 120)
-  ;; Use Symbols Nerd Font Mono for icon glyphs to prevent clipping.
-  (dolist (range '((#xe000 . #xf8ff)    ; Private Use Area
-                   (#xf0000 . #xfffff)  ; Supplementary PUA-A
-                   (#x100000 . #x10ffff))) ; Supplementary PUA-B
-    (set-fontset-font t range "Symbols Nerd Font Mono")))
+(defun my/setup-fonts ()
+  "Apply the GUI fonts when the selected frame is graphical."
+  (when (display-graphic-p)
+    (set-face-attribute 'default nil
+                        :family "CaskaydiaCove Nerd Font"
+                        :height 120)
+    ;; Use Symbols Nerd Font Mono for icon glyphs to prevent clipping.
+    (dolist (range '((#xe000 . #xf8ff)    ; Private Use Area
+                     (#xf0000 . #xfffff)  ; Supplementary PUA-A
+                     (#x100000 . #x10ffff))) ; Supplementary PUA-B
+      (set-fontset-font t range "Symbols Nerd Font Mono"))))
+
+;; A daemon has no display while init.el runs, so fonts are applied when a
+;; client frame is created (`ec'); a standalone Emacs applies them right away.
+(if (daemonp)
+    (add-hook 'server-after-make-frame-hook #'my/setup-fonts)
+  (my/setup-fonts))
 
 ;; Theme
 (use-package doom-themes
@@ -528,8 +536,9 @@ tree appears for `ec' frames the same way it does for `emacsd'."
 ;; =========================================================================
 ;; 17. Keybindings / window management
 ;; =========================================================================
-;; Shift+arrow for Emacs-internal window switching.
-(windmove-default-keybindings)
+;; Ctrl+Cmd+arrow for Emacs-internal window switching. Shift+arrow is left
+;; free so it selects text, as in VS Code.
+(windmove-default-keybindings '(control super))
 
 ;; tmux integration
 (use-package emamux
@@ -540,6 +549,216 @@ tree appears for `ec' frames the same way it does for `emacsd'."
 
 ;; ibuffer (better buffer list) at C-x C-b
 (global-set-key (kbd "C-x C-b") #'ibuffer)
+
+;; =========================================================================
+;; 17.5. VS Code-style behaviour and keys
+;; =========================================================================
+;; The Cmd (super) key carries the VS Code shortcuts, so every stock Emacs
+;; binding on Ctrl and Meta keeps working. Cmd reaches Emacs only in GUI
+;; frames (emacsd / ec); in a terminal frame the F-key and Alt bindings still
+;; work. Stock Emacs.app already provides Cmd+S/Z/X/C/V/A/F/G/Q.
+;; Cheat sheet: the editors reference of the /dotfiles-reference skill.
+
+;; Typing or pasting replaces the selection.
+(delete-selection-mode 1)
+
+;; Right-click opens a context menu.
+(context-menu-mode 1)
+
+;; Smooth trackpad scrolling.
+(pixel-scroll-precision-mode 1)
+
+;; Escape cancels like C-g (GUI frames only; a terminal sends ESC as Meta).
+(define-key key-translation-map (kbd "<escape>") (kbd "C-g"))
+
+;; Editor tabs along the top of each window.
+(global-tab-line-mode 1)
+(dolist (mode '(treemacs-mode vterm-mode))
+  (add-to-list 'tab-line-exclude-modes mode))
+
+;; Multiple cursors (Cmd+D, Cmd+Shift+L, Cmd+Alt+Up/Down, Alt+click).
+(use-package multiple-cursors)
+
+;; Move the current line or selection up/down (Alt+Up/Down).
+(use-package move-text)
+
+(defvar duplicate-line-final-position)
+(defvar duplicate-region-final-position)
+
+(defun my/vscode-quick-open ()
+  "Open a file by name: project files inside a project, any file otherwise."
+  (interactive)
+  (if (project-current)
+      (project-find-file)
+    (call-interactively #'find-file)))
+
+(defun my/vscode-toggle-comment ()
+  "Toggle comments on the current line or every line the region touches.
+Point and the selection stay where they are."
+  (interactive)
+  (if (use-region-p)
+      (let ((beg (save-excursion (goto-char (region-beginning))
+                                 (line-beginning-position)))
+            (end (save-excursion (goto-char (region-end))
+                                 (if (bolp) (point) (line-end-position)))))
+        (comment-or-uncomment-region beg end)
+        (setq deactivate-mark nil))
+    (save-excursion
+      (comment-or-uncomment-region (line-beginning-position)
+                                   (line-end-position)))))
+
+(defun my/vscode-copy-line-down ()
+  "Duplicate the current line or region below and move to the copy."
+  (interactive)
+  (let ((duplicate-line-final-position 1)
+        (duplicate-region-final-position 1))
+    (duplicate-dwim)))
+
+(defun my/vscode-copy-line-up ()
+  "Duplicate the current line or region and stay on the upper copy."
+  (interactive)
+  (let ((duplicate-line-final-position 0)
+        (duplicate-region-final-position 0))
+    (duplicate-dwim)))
+
+(defun my/vscode-insert-line-below ()
+  "Open a new indented line below the current one."
+  (interactive)
+  (end-of-line)
+  (newline-and-indent))
+
+(defun my/vscode-insert-line-above ()
+  "Open a new indented line above the current one."
+  (interactive)
+  (beginning-of-line)
+  (newline)
+  (forward-line -1)
+  (indent-according-to-mode))
+
+(defun my/vscode-shift-lines (columns)
+  "Shift the current line, or the lines of the region, by COLUMNS."
+  (let ((beg (if (use-region-p)
+                 (save-excursion (goto-char (region-beginning))
+                                 (line-beginning-position))
+               (line-beginning-position)))
+        (end (if (use-region-p) (region-end) (line-end-position))))
+    (indent-rigidly beg end columns)
+    (setq deactivate-mark nil)))
+
+(defun my/vscode-indent-line ()
+  "Indent the current line or region by one level."
+  (interactive)
+  (my/vscode-shift-lines tab-width))
+
+(defun my/vscode-outdent-line ()
+  "Outdent the current line or region by one level."
+  (interactive)
+  (my/vscode-shift-lines (- tab-width)))
+
+(defun my/vscode-delete-to-line-start ()
+  "Delete from point back to the beginning of the line."
+  (interactive)
+  (kill-line 0))
+
+(defun my/vscode-toggle-terminal ()
+  "Toggle a vterm panel at the bottom of the frame.
+A new terminal starts in the project root."
+  (interactive)
+  (let* ((buf (get-buffer "*vterm*"))
+         (win (and buf (get-buffer-window buf))))
+    (cond
+     ((and win (eq win (selected-window))) (delete-window win))
+     (win (select-window win))
+     (t
+      (unless buf
+        (let ((default-directory (if-let* ((project (project-current)))
+                                     (project-root project)
+                                   default-directory)))
+          (setq buf (save-window-excursion (vterm) (current-buffer)))))
+      (select-window
+       (display-buffer buf '((display-buffer-at-bottom)
+                             (window-height . 0.3))))))))
+
+(defun my/vscode-focus-group (n)
+  "Select the Nth editor window, counting from 1 and skipping sidebars."
+  (let ((windows (seq-remove (lambda (w) (window-parameter w 'window-side))
+                             (window-list nil 'nomini (frame-first-window)))))
+    (when-let* ((window (nth (1- n) windows)))
+      (select-window window))))
+
+(defun my/vscode-open-settings ()
+  "Open the Emacs init file."
+  (interactive)
+  (find-file user-init-file))
+
+(defvar-keymap my/vscode-keys-mode-map
+  :doc "VS Code shortcuts; see `my/vscode-keys-mode'."
+  ;; Quick Open, command palette, search
+  "s-p"   #'my/vscode-quick-open
+  "s-P"   #'execute-extended-command
+  "s-F"   #'consult-ripgrep
+  "s-H"   #'project-query-replace-regexp
+  "M-s-f" #'query-replace
+  "s-O"   #'consult-imenu
+  "s-t"   #'xref-find-apropos
+  ;; Sidebar and panels
+  "s-b"   #'treemacs
+  "s-E"   #'treemacs-select-window
+  "s-0"   #'treemacs-select-window
+  "s-G"   #'magit-status
+  "s-M"   #'flymake-show-buffer-diagnostics
+  "s-X"   #'list-packages
+  "s-j"   #'my/vscode-toggle-terminal
+  "C-`"   #'my/vscode-toggle-terminal
+  "s-,"   #'my/vscode-open-settings
+  ;; Code navigation and refactoring
+  "<f12>"       #'xref-find-definitions
+  "S-<f12>"     #'xref-find-references
+  "s-<mouse-1>" #'xref-find-definitions-at-mouse
+  "<f2>"        #'eglot-rename
+  "s-."         #'eglot-code-actions
+  "<f8>"        #'flymake-goto-next-error
+  "S-<f8>"      #'flymake-goto-prev-error
+  ;; Lines
+  "s-/"            #'my/vscode-toggle-comment
+  "M-<up>"         #'move-text-up
+  "M-<down>"       #'move-text-down
+  "M-S-<up>"       #'my/vscode-copy-line-up
+  "M-S-<down>"     #'my/vscode-copy-line-down
+  "s-K"            #'kill-whole-line
+  "s-<return>"     #'my/vscode-insert-line-below
+  "S-s-<return>"   #'my/vscode-insert-line-above
+  "s-]"            #'my/vscode-indent-line
+  "s-["            #'my/vscode-outdent-line
+  "s-<backspace>"  #'my/vscode-delete-to-line-start
+  "s-<up>"         #'beginning-of-buffer
+  "s-<down>"       #'end-of-buffer
+  "s-Z"            #'undo-redo
+  ;; Multiple cursors
+  "s-d"              #'mc/mark-next-like-this-word
+  "s-L"              #'mc/mark-all-dwim
+  "M-s-<up>"         #'mc/mark-previous-like-this
+  "M-s-<down>"       #'mc/mark-next-like-this
+  "M-<down-mouse-1>" #'ignore
+  "M-<mouse-1>"      #'mc/add-cursor-on-click
+  ;; Tabs and editor groups
+  "s-w"         #'kill-current-buffer
+  "s-}"         #'tab-line-switch-to-next-tab
+  "s-{"         #'tab-line-switch-to-prev-tab
+  "M-s-<right>" #'tab-line-switch-to-next-tab
+  "M-s-<left>"  #'tab-line-switch-to-prev-tab
+  "s-\\"        #'split-window-right
+  "s-1" (lambda () (interactive) (my/vscode-focus-group 1))
+  "s-2" (lambda () (interactive) (my/vscode-focus-group 2))
+  "s-3" (lambda () (interactive) (my/vscode-focus-group 3)))
+
+(define-minor-mode my/vscode-keys-mode
+  "Global VS Code-style shortcuts on the Cmd key.
+Turn the mode off to get the stock bindings back."
+  :global t
+  :keymap my/vscode-keys-mode-map)
+
+(my/vscode-keys-mode 1)
 
 ;; =========================================================================
 ;; 18. Finalization

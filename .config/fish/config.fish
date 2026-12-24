@@ -44,8 +44,8 @@ alias claudef='claude --model fable'
 alias claudeo='claude --model opus'
 alias claudes='claude --model sonnet'
 alias claudeh='claude --model haiku'
-function emacsd  # standalone GUI Emacs
-    emacs $argv &
+function emacsd  # standalone GUI Emacs, detached and silent
+    emacs $argv >/dev/null 2>&1 &
     disown
 end
 
@@ -55,6 +55,17 @@ end
 
 function et  # terminal frame on the Emacs daemon
     emacsclient -t -a "" $argv
+end
+
+function lvim --wraps nvim --description 'LazyVim; a lone directory argument becomes the working directory'
+    if test (count $argv) -eq 1; and test -d $argv[1]
+        set -l previous $PWD
+        builtin cd $argv[1]
+        nvim .
+        builtin cd $previous
+    else
+        nvim $argv
+    end
 end
 
 function cursor-agent --wraps cursor-agent --description 'Clear Gatekeeper quarantine (brew re-applies it) before launch'
