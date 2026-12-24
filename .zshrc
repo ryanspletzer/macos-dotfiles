@@ -41,9 +41,16 @@ alias claudef='claude --model fable'
 alias claudeo='claude --model opus'
 alias claudes='claude --model sonnet'
 alias claudeh='claude --model haiku'
-emacsd() { emacs "$@" & disown; }                 # standalone GUI Emacs
+emacsd() { (emacs "$@" >/dev/null 2>&1 &); }      # standalone GUI Emacs, detached and silent
 ec() { emacsclient -c -n -a "" "$@"; }            # GUI frame on the daemon (starts it if needed)
 et() { emacsclient -t -a "" "$@"; }               # terminal frame on the daemon
+lvim() {                                          # LazyVim; a lone directory argument becomes the working directory, like `code <dir>`
+    if [[ $# -eq 1 && -d "$1" ]]; then
+        (cd "$1" && nvim .)
+    else
+        nvim "$@"
+    fi
+}
 cursor-agent() { cursor-dequarantine; command cursor-agent "$@"; }  # clear Gatekeeper quarantine (brew re-applies it) before launch
 
 alias gd='git diff'

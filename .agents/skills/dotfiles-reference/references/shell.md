@@ -19,6 +19,8 @@ All shells share consistent aliases and functions:
 - `claudef` / `claudeo` / `claudes` / `claudeh` - run `claude --model` with `fable` / `opus` / `sonnet` / `haiku`
 - `textedit` - open file in TextEdit
 - `caf` - run `caffeinate -disu` (optional `-s` for screensaver)
+- `emacsd` / `ec` / `et` - launch Emacs: standalone GUI, GUI frame on the daemon, terminal frame on the daemon
+- `lvim` - launch Neovim (LazyVim); a lone directory argument becomes the working directory, like `code <dir>`
 - `code` - launch VS Code with selective extensions
   (reads `.vscode/extensions.json`, disables non-recommended extensions;
   warns if a recommended extension is manually disabled in workspace storage)

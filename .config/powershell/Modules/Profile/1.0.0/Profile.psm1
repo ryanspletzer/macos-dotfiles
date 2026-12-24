@@ -557,18 +557,11 @@ function Start-Emacs {
     begin {}
 
     process {
-        # Start-Process uses .NET's [Environment]::CurrentDirectory, which does
-        # not track PowerShell's location. Pass -WorkingDirectory explicitly so
-        # Emacs (and Treemacs) open rooted at the current directory.
-        $startParams = @{
-            FilePath         = 'emacs'
-            WorkingDirectory = $PWD.Path
-        }
-        if ($Arguments) {
-            $startParams['ArgumentList'] = $Arguments
-        }
-
-        Start-Process @startParams
+        # Launch through sh so Emacs is detached and silent, as in the other
+        # shells: Start-Process cannot send both output streams to /dev/null.
+        # A native command starts in PowerShell's current location, so Emacs
+        # (and Treemacs) open rooted at the current directory.
+        /bin/sh -c 'emacs "$@" >/dev/null 2>&1 &' emacsd @Arguments
     }
 
     end {}
@@ -606,6 +599,34 @@ function Open-EmacsClientTerminal {
     process {
         # Open a terminal frame on the Emacs daemon, starting one if needed.
         emacsclient --tty --alternate-editor='' @Arguments
+    }
+
+    end {}
+}
+
+function Open-LazyVim {
+    [CmdletBinding()]
+    param (
+        [Parameter(ValueFromRemainingArguments)]
+        [string[]]
+        $Arguments
+    )
+
+    begin {}
+
+    process {
+        # A lone directory argument becomes the working directory, like
+        # `code <dir>`, so the explorer, pickers, and LSP root there.
+        if ($Arguments.Count -eq 1 -and (Test-Path -LiteralPath $Arguments[0] -PathType Container)) {
+            Push-Location -LiteralPath $Arguments[0]
+            try {
+                nvim .
+            } finally {
+                Pop-Location
+            }
+        } else {
+            nvim @Arguments
+        }
     }
 
     end {}
@@ -1115,6 +1136,7 @@ New-Alias -Name restart_globalprotect -Value Restart-GlobalProtect
 New-Alias -Name emacsd -Value Start-Emacs
 New-Alias -Name ec -Value Open-EmacsClient
 New-Alias -Name et -Value Open-EmacsClientTerminal
+New-Alias -Name lvim -Value Open-LazyVim
 New-Alias -Name gd -Value Get-GitDiff
 New-Alias -Name gdc -Value Get-GitDiffColored
 New-Alias -Name gs -Value Get-GitStatus
@@ -1155,6 +1177,7 @@ Export-ModuleMember -Function @(
     'Start-Emacs',
     'Open-EmacsClient',
     'Open-EmacsClientTerminal',
+    'Open-LazyVim',
     'Get-GitDiff',
     'Get-GitDiffColored',
     'Get-GitStatus',
@@ -1184,6 +1207,7 @@ Export-ModuleMember -Function @(
     'emacsd',
     'ec',
     'et',
+    'lvim',
     'gd',
     'gdc',
     'gs',
