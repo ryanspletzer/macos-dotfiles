@@ -51,7 +51,10 @@
 - **Look**: `doom-dark+` theme, doom-modeline, Treemacs sidebar,
   rainbow indent bars, rulers, rendered whitespace, editor tabs (`tab-line`)
 - **Tooling**: eglot (LSP), tree-sitter modes, flymake, apheleia
-  (format on save), magit, vterm, vertico/consult/corfu completion
+  (format on save), magit, vterm, vertico/consult/corfu completion,
+  flyspell (needs `aspell`), `editorconfig-mode`, git-modes
+- **Claude Code**: `claude-code-ide` (installed from GitHub with `:vc`);
+  `C-c a` opens its menu
 - **VS Code keys** (`my/vscode-keys-mode`, section 17.5 of `init.el`):
   a global minor mode that puts the VS Code shortcuts on Cmd (super),
   so the stock Ctrl and Meta bindings all still work.

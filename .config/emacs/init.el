@@ -359,6 +359,9 @@
   ;; Point to Homebrew GPG for commit signing.
   (setq magit-gpg-executable "/opt/homebrew/bin/gpg"))
 
+;; Major modes for .gitignore, .gitattributes, and git config files
+(use-package git-modes)
+
 ;; Git gutter (fringe indicators)
 (use-package diff-hl
   :hook ((magit-pre-refresh  . diff-hl-magit-pre-refresh)
@@ -553,6 +556,20 @@ tree appears for `ec' frames the same way it does for `emacsd'."
   :config
   (when (executable-find "emacs-lsp-booster")
     (eglot-booster-mode)))
+
+;; =========================================================================
+;; 16.8. Claude Code
+;; =========================================================================
+;; IDE integration for the Claude Code CLI, the counterpart of the VS Code
+;; extension and claudecode.nvim: Claude sees the active file and selection,
+;; and proposed edits open as ediff sessions. The CLI runs in a vterm window.
+;; C-c a opens the menu (start, resume, send selection, and so on).
+(use-package claude-code-ide
+  :vc (:url "https://github.com/manzaltu/claude-code-ide.el" :rev :newest)
+  :bind ("C-c a" . claude-code-ide-menu)
+  :config
+  ;; Expose Emacs tools (xref, imenu, project info) to Claude over MCP.
+  (claude-code-ide-emacs-tools-setup))
 
 ;; =========================================================================
 ;; 17. Keybindings / window management
