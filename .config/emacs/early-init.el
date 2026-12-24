@@ -11,6 +11,12 @@
 (add-hook 'emacs-startup-hook
           (lambda () (setq gc-cons-threshold (* 16 1024 1024))))  ; 16 MB after
 
+;; --- Native compilation ---------------------------------------------------
+;; Packages are native-compiled in the background, one file at a time, so the
+;; compiler reports functions defined in a sibling file as "not known to be
+;; defined". Log those warnings to the *Warnings* buffer without popping it up.
+(setq native-comp-async-report-warnings-errors 'silent)
+
 ;; --- UI suppression (before frame draws) ---------------------------------
 (setq default-frame-alist
       '((width . 200)
