@@ -63,6 +63,9 @@
 ;; Auto-close pairs
 (electric-pair-mode 1)
 
+;; Honour a project's .editorconfig (built in; off by default)
+(editorconfig-mode 1)
+
 ;; Trim trailing whitespace on save
 (add-hook 'before-save-hook #'delete-trailing-whitespace)
 
@@ -325,9 +328,27 @@
 (use-package flymake
   :ensure nil
   :hook (prog-mode . flymake-mode)
+  ;; Show the most severe diagnostic at the end of its line (like Error Lens).
+  :custom (flymake-show-diagnostics-at-end-of-line 'short)
   :bind (:map flymake-mode-map
               ("M-n" . flymake-goto-next-error)
               ("M-p" . flymake-goto-prev-error)))
+
+;; Spell checking (flyspell, built in): whole buffer in prose modes, comments
+;; and strings only in code. Needs the aspell binary (brew install aspell);
+;; without it this block is skipped.
+(use-package flyspell
+  :ensure nil
+  :if (executable-find "aspell")
+  :hook ((text-mode . flyspell-mode)
+         (prog-mode . flyspell-prog-mode))
+  :custom
+  (ispell-program-name "aspell")
+  (flyspell-issue-message-flag nil)
+  :config
+  ;; Keep C-; for iedit and C-. free; correct a word with C-M-i or mouse-2.
+  (define-key flyspell-mode-map (kbd "C-;") nil)
+  (define-key flyspell-mode-map (kbd "C-.") nil))
 
 ;; =========================================================================
 ;; 11. Git

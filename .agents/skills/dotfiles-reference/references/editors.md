@@ -104,6 +104,19 @@ Deliberate gaps in Neovim:
 Ctrl+D (half-page scroll), Ctrl+W (window prefix), Ctrl+Z, Ctrl+A,
 and Ctrl+C/V/X keep their Vim meanings, so those actions exist only on Cmd.
 
+## Editor Coverage Report
+
+`.checks/editor_coverage_report.py` reads a repo's `.vscode/extensions.json`
+and reports, per recommended extension, whether the Neovim and Emacs configs
+have the counterpart: `covered`, `MISSING`, or `not needed`.
+An extension its table does not know is reported as `unmapped`.
+
+- Run `make editors` in `~`, or pass repo directories:
+  `uv run --script ~/.checks/editor_coverage_report.py ~/git/some-repo`
+- Outcome `COVERED` (exit 0) or `GAPS` (exit 2); it only reads files
+- Extend `RULES` for a new extension;
+  record a deliberate gap, with its reason, in `INTENTIONAL`
+
 ## Micro Configuration
 
 `.config/micro/` (lightweight terminal editor, VS Code-style keybindings):
