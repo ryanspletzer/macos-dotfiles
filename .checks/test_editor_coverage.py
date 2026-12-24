@@ -1,6 +1,6 @@
 """Tests for the editor coverage report (editor_coverage_report.py).
 
-Each test builds a throwaway Neovim and Emacs config plus an
+Each test builds a throwaway Neovim, Emacs, and Zed config plus an
 extensions.json, so the result does not depend on the live configs.
 """
 
@@ -29,6 +29,17 @@ EMACS_INIT = """
 ;; (editorconfig-mode 1)
 """
 
+ZED_SETTINGS = """
+// Zed settings
+{
+  "auto_install_extensions": {
+    "toml": true,
+    // "git-firefly": true,
+    "xml": false
+  }
+}
+"""
+
 
 @pytest.fixture
 def editors(tmp_path):
@@ -37,7 +48,9 @@ def editors(tmp_path):
     (nvim / "lua/config/lazy.lua").write_text(NVIM_LAZY)
     emacs = tmp_path / "init.el"
     emacs.write_text(EMACS_INIT)
-    return ["--nvim-dir", str(nvim), "--emacs-init", str(emacs)]
+    zed = tmp_path / "settings.json"
+    zed.write_text(ZED_SETTINGS)
+    return ["--nvim-dir", str(nvim), "--emacs-init", str(emacs), "--zed-settings", str(zed)]
 
 
 def extensions_json(tmp_path, body):
@@ -68,6 +81,26 @@ def test_missing_ignores_commented_out_config(tmp_path, editors, capsys):
     assert "gap: neovim lacks LazyVim extra lang.toml" in out
     assert "gap: emacs lacks editorconfig-mode enabled" in out
     assert out.rstrip().endswith("GAPS (2)")
+
+
+def test_zed_extension_must_be_switched_on(tmp_path, editors, capsys, monkeypatch):
+    for editor in ("neovim", "emacs"):
+        for ext in ("codezombiech.gitignore", "redhat.vscode-xml"):
+            monkeypatch.setitem(report.INTENTIONAL, (editor, ext), "not under test")
+    body = json.dumps({"recommendations": ["codezombiech.gitignore", "redhat.vscode-xml"]})
+    code, out = run(capsys, [*editors, str(extensions_json(tmp_path, body))])
+    assert code == 2
+    assert "gap: zed lacks the git-firefly extension" in out
+    assert "gap: zed lacks the xml extension" in out
+    assert out.rstrip().endswith("GAPS (2)")
+
+
+def test_table_has_a_column_per_editor(tmp_path, editors, capsys):
+    repo = extensions_json(tmp_path, json.dumps({"recommendations": ["ms-python.python"]}))
+    _, out = run(capsys, [*editors, str(repo)])
+    lines = out.splitlines()
+    assert lines[1].split() == ["extension", "neovim", "emacs", "zed"]
+    assert lines[2].split() == ["ms-python.python", "covered", "covered", "covered"]
 
 
 def test_unmapped_extension_is_a_gap(tmp_path, editors, capsys):
@@ -111,6 +144,7 @@ def test_every_rule_pattern_compiles():
     import re
 
     for rules in report.RULES.values():
+        assert len(rules) == len(report.EDITORS)
         for rule in rules:
             assert rule.kind in ("config", "builtin", "none")
             if rule.kind == "config":
