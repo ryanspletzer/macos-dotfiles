@@ -41,7 +41,13 @@ DEFAULT_EMACS_INIT = HOME / ".config/emacs/init.el"
 EDITORS = ("neovim", "emacs")
 
 # (editor, extension id) -> why the gap is deliberate.
-INTENTIONAL: dict[tuple[str, str], str] = {}
+COPILOT_UNUSED = "Copilot is not used in Neovim or Emacs (decided 2026-12-24)"
+INTENTIONAL: dict[tuple[str, str], str] = {
+    ("neovim", "github.copilot"): COPILOT_UNUSED,
+    ("emacs", "github.copilot"): COPILOT_UNUSED,
+    ("neovim", "github.copilot-chat"): COPILOT_UNUSED,
+    ("emacs", "github.copilot-chat"): COPILOT_UNUSED,
+}
 
 
 @dataclass(frozen=True)
