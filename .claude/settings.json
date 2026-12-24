@@ -127,7 +127,8 @@
     "ty@claude-code-lsps": false,
     "pr-flow@ryanspletzer": true,
     "house-baseline@ryanspletzer": true,
-    "dep-hygiene@ryanspletzer": true
+    "dep-hygiene@ryanspletzer": true,
+    "bash-language-server@claude-code-lsps": true
   },
   "extraKnownMarketplaces": {
     "ryanspletzer": {

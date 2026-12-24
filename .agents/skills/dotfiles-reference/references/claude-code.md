@@ -2,7 +2,8 @@
 
 `.claude/settings.json`:
 
-- **Plugins enabled**: security-guidance, powershell-style, pr-flow, house-baseline, dep-hygiene
+- **Plugins enabled**: security-guidance, powershell-style, pr-flow, house-baseline, dep-hygiene,
+  bash-language-server
 - **Status line**: oh-my-posh integration (`oh-my-posh claude`)
 - **Audio notifications**: Morse.aiff on stop, Ping.aiff on notification
 - **Topic rules**: `.claude/rules/` (markdown, VS Code extensions;
