@@ -76,7 +76,7 @@ and Google Antigravity CLI (`agy`).
 | Claude Code | `.claude/CLAUDE.md` imports `@~/.agents/AGENTS.md` | `settings.json` → `.agents/hooks/` | Morse / Ping |
 | Codex CLI | `.codex/AGENTS.md` → `~/.agents/AGENTS.md` | `.codex/hooks.json` → `.agents/hooks/` | Glass / Tink |
 | Cursor CLI | sessionStart hook injects global core (see note) | `.cursor/hooks.json` → adapters | Submarine / Pop |
-| Copilot CLI | `copilot-instructions.md` → `~/.agents/AGENTS.md` + `instructions/` | none (instruction-only) | n/a |
+| Copilot CLI | `copilot-instructions.md` → `~/.agents/AGENTS.md` | none (instruction-only) | n/a |
 | Antigravity CLI | `.gemini/GEMINI.md` → `~/.agents/AGENTS.md` | `.gemini/config/hooks.json` → adapter | Hero / Basso |
 
 Cursor note: disk-based `~/.cursor/rules/` loading is bugged
