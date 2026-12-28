@@ -3,7 +3,7 @@
 `.claude/settings.json`:
 
 - **Plugins enabled**: security-guidance, powershell-style, pr-flow, house-baseline, dep-hygiene,
-  bash-language-server
+  bash-language-server, typescript-language-server
 - **Status line**: oh-my-posh integration (`oh-my-posh claude`)
 - **Audio notifications**: Morse.aiff on stop, Ping.aiff on notification
 - **Topic rules**: none in `.claude/rules/`;
