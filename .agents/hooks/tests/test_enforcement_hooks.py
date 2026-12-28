@@ -20,6 +20,8 @@ BLOCKED = [
     ("check-uv-pytest.py", "pytest tests/", "uv run pytest"),
     ("check-uv-pytest.py", "timeout 30 pytest -x", "uv run pytest"),
     ("check-uv-pytest.py", "python -m pytest", "uv run pytest"),
+    # the package-command exemption covers only its own command
+    ("check-uv-pytest.py", "uv add --dev pytest && pytest", "uv run pytest"),
     ("check-uv-cooldown.py", "uvx ruff check .", "uvx"),
     ("check-uv-cooldown.py", "uv run --no-project -w pytest pytest", "uv run --with"),
     ("check-uv-cooldown.py", "uv tool install ruff", "uv tool install"),
@@ -47,6 +49,11 @@ ALLOWED = [
     # regression: mentioning the hook's own filename must not block
     ("check-uv-pytest.py", "cat ~/.agents/hooks/check-uv-pytest.py"),
     ("check-uv-pytest.py", "echo 'pytest is great'"),
+    # regression: pytest as a package name is not an invocation
+    ("check-uv-pytest.py", "uv add --dev ruff mypy pytest"),
+    ("check-uv-pytest.py", "cd x && UV_NO_PROGRESS=1 uv add --dev pytest"),
+    ("check-uv-pytest.py", "uv remove pytest"),
+    ("check-uv-pytest.py", "uv lock --upgrade-package pytest"),
     ("check-uv-cooldown.py", 'uvx --exclude-newer "3 days" ruff check .'),
     ("check-uv-cooldown.py", 'uv tool install --exclude-newer "3 days" ruff'),
     ("check-uv-cooldown.py", 'uv tool run --exclude-newer "3 days" ruff'),
