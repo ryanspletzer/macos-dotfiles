@@ -11,12 +11,11 @@
      the parent-directory walk-up in sessions under ~ such as ~/git/*.
      Never add a CLAUDE.md at the ~ root or in ~/git: it would silently
      disable native AGENTS.md loading for every session beneath it.
-     Topic rules live in ~/.claude/rules/: vscode-extensions.md.
-     The global core is a pointer to the house-rules skill (house-baseline
-     plugin) plus three always-on hard limits; it tells the agent to load
-     the skill before writing or editing anything, brand-new files included.
-     Markdown conventions live in that skill, not in a path-scoped rule,
-     so they reach every agent CLI rather than Claude Code alone.
+     ~/.claude/rules/ holds no topic rules: they live in the house-baseline
+     plugin's skills, so they reach every agent CLI rather than Claude Code
+     alone. The global core is a pointer to the house-rules skill plus three
+     always-on hard limits; it tells the agent to load the skill before
+     writing or editing anything, brand-new files included.
      PreToolUse hooks in ~/.agents/hooks/ (wired via settings.json)
      enforce the Python packaging rules. -->
 

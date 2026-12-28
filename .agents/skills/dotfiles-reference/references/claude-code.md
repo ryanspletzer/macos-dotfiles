@@ -6,8 +6,8 @@
   bash-language-server
 - **Status line**: oh-my-posh integration (`oh-my-posh claude`)
 - **Audio notifications**: Morse.aiff on stop, Ping.aiff on notification
-- **Topic rules**: `.claude/rules/` (VS Code extensions);
-  Markdown style and git workflow live in the `house-rules` skill (`house-baseline` plugin)
+- **Topic rules**: none in `.claude/rules/`;
+  Markdown style, git workflow, and VS Code extension rules live in the `house-baseline` plugin's skills
 
 Instruction files:
 
