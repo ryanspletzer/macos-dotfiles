@@ -14,7 +14,6 @@ __pycache__/
 /.claude/*
 !/.claude/CLAUDE.md
 !/.claude/cost-optimization.md
-!/.claude/vscode-base-extensions.md
 !/.claude/rules
 !/.claude/.markdownlint.yaml
 !/.claude/plugin-manifest.json
