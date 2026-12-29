@@ -25,13 +25,9 @@ import subprocess
 import sys
 
 HOOKS_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BLOCKERS = [
-    "check-uv-pytest.py",
-    "check-uv-venv.py",
-    "check-pip-install.py",
-    "check-pipx.py",
-    "check-uv-cooldown.py",
-]
+# Every enforcement hook beside this directory, so one the plugin adds runs here
+# without an edit. sync-agent-plugins copies them in from the house-baseline plugin.
+BLOCKERS = sorted(n for n in os.listdir(HOOKS_DIR) if n.startswith("check-") and n.endswith(".py"))
 DENY_SOUND = "/System/Library/Sounds/Basso.aiff"
 
 try:

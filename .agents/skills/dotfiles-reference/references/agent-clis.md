@@ -39,12 +39,14 @@ and Google Antigravity CLI (`agy`).
     `uv run --with`, and `uv pip install` without `--exclude-newer "3 days"`
     (the cool-down does not apply outside a project)
   - `adapters/cursor-shell-gate.py` -
-    bridges the shared scripts to Cursor's hook dialect
+    bridges the shared scripts to Cursor's hook dialect;
+    it runs every `check-*.py` beside it, so a hook the plugin adds needs no edit here
   - `adapters/cursor-session-context.py` - injects `~/.agents/AGENTS.md` into
     Cursor sessions as context (sessionStart hook)
   - `adapters/antigravity-shell-gate.py` - bridges the shared scripts to
     Antigravity's hook dialect
-    (`toolCall.args.CommandLine` in, `{"decision": ...}` out)
+    (`toolCall.args.CommandLine` in, `{"decision": ...}` out),
+    and runs every `check-*.py` the same way
 - `.agents/skills/` - shared skills, tracked wholesale
   (add a skill dir and it is versioned; no `.gitignore` edit needed).
   `.claude/skills/` and `.codex/skills/` carry one symlink per skill
