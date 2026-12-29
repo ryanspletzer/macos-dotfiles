@@ -38,6 +38,7 @@ def pwsh(script: str, timeout: int = 180) -> subprocess.CompletedProcess[str]:
         capture_output=True,
         text=True,
         timeout=timeout,
+        check=False,
     )
 
 

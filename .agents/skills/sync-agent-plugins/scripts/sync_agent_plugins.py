@@ -30,7 +30,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -431,7 +430,7 @@ def sync_hooks(market: Market, home: Path, apply: bool) -> list[dict[str, str]]:
                 # Replace in one step: a CLI may run the hook at any moment.
                 partial = target / f".{name}.partial"
                 shutil.copyfile(source, partial)
-                os.replace(partial, target / name)
+                partial.replace(target / name)
             for name in extra():
                 (target / name).unlink()
         except OSError as error:

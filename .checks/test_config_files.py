@@ -36,6 +36,7 @@ def tracked(pattern: str) -> list[str]:
         capture_output=True,
         text=True,
         timeout=10,
+        check=False,
     )
     return proc.stdout.splitlines()
 
@@ -102,5 +103,6 @@ def test_yaml_lint_clean() -> None:
         capture_output=True,
         text=True,
         timeout=60,
+        check=False,
     )
     assert proc.returncode == 0, proc.stdout

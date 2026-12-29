@@ -23,11 +23,16 @@ import json
 import os
 import subprocess
 import sys
+from pathlib import Path
 
-HOOKS_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# normpath(absolute()) is abspath: it folds the ".." in the registered command
+# without resolving symlinks.
+HOOKS_DIR = Path(os.path.normpath(Path(__file__).absolute())).parent.parent
 # Every enforcement hook beside this directory, so one the plugin adds runs here
 # without an edit. sync-agent-plugins copies them in from the house-baseline plugin.
-BLOCKERS = sorted(n for n in os.listdir(HOOKS_DIR) if n.startswith("check-") and n.endswith(".py"))
+BLOCKERS = sorted(
+    p.name for p in HOOKS_DIR.iterdir() if p.name.startswith("check-") and p.name.endswith(".py")
+)
 DENY_SOUND = "/System/Library/Sounds/Basso.aiff"
 
 try:
@@ -58,10 +63,11 @@ payload = json.dumps(
 
 def run_hook(script: str) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [sys.executable, os.path.join(HOOKS_DIR, script)],
+        [sys.executable, str(HOOKS_DIR / script)],
         input=payload,
         capture_output=True,
         text=True,
+        check=False,
     )
 
 

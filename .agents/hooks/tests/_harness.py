@@ -41,4 +41,5 @@ def run_hook(
         text=True,
         timeout=10,
         env=env,
+        check=False,
     )

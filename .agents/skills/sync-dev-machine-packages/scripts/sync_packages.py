@@ -119,12 +119,10 @@ def collect_uv_tools() -> list[str] | None:
     out = try_run(["uv", "tool", "list"])
     if out is None:
         return None
-    names = []
-    for line in out.splitlines():
-        # Tool lines are unindented "name vX.Y.Z"; bin lines start with "- ".
-        if line and not line.startswith((" ", "-")):
-            names.append(line.split()[0])
-    return names
+    # Tool lines are unindented "name vX.Y.Z"; bin lines start with "- ".
+    return [
+        line.split()[0] for line in out.splitlines() if line and not line.startswith((" ", "-"))
+    ]
 
 
 def collect_bun_globals() -> list[str] | None:
@@ -268,7 +266,7 @@ def make_pr(
 
     prev_branch = git(repo, "rev-parse", "--abbrev-ref", "HEAD")
     git(repo, "fetch", "origin")
-    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    stamp = datetime.datetime.now().astimezone().strftime("%Y%m%d-%H%M%S")
     branch = f"chore/sync-installed-packages-{stamp}"
     git(repo, "switch", "-c", branch, "origin/main")
 

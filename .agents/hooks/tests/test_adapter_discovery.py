@@ -46,6 +46,7 @@ def run_adapter(
         text=True,
         timeout=10,
         env={"PATH": ""},  # no afplay, so a deny stays silent
+        check=False,
     )
     assert proc.returncode == 0
     return json.loads(proc.stdout)
