@@ -59,6 +59,9 @@ def command_tokens(segment: str) -> list[str]:
         if re.match(r"[A-Za-z_]\w*=", tok):
             i += 1
         elif tok in WRAPPERS:
+            # `command -v name` looks a program up; it runs nothing
+            if tok == "command" and tokens[i + 1 : i + 2] in (["-v"], ["-V"]):
+                return []
             i += 1
             while i < len(tokens) and tokens[i].startswith("-"):
                 i += 1

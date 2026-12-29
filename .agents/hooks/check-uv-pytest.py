@@ -7,32 +7,28 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _utils import strip_quoted_content
+from _utils import simple_commands, strip_quoted_content
 
-# (?<![\w./-]) so filenames like check-uv-pytest.py or paths ending in
-# /pytest don't count as invoking the bare pytest command
-PYTEST = re.compile(r"(?<![\w./-])pytest\b")
-
-# One simple command per segment, so an exemption covers only its own command
-SEGMENT = re.compile(r"&&|\|\||[;|\n]")
-
-# uv commands that take pytest as a package name rather than running it,
-# such as 'uv add --dev pytest'; leading VAR=value assignments are allowed
-PACKAGE_COMMAND = re.compile(r"\s*(?:\w+=\S*\s+)*uv\s+(?:add|remove|pip|lock|sync|tree|export)\b")
+PYTHON = re.compile(r"python3?(?:\.\d+)?")
 
 
-def invokes_bare_pytest(cmd: str) -> bool:
-    if "uv run" in cmd:
-        return False
-    return any(
-        PYTEST.search(segment) and not PACKAGE_COMMAND.match(segment)
-        for segment in SEGMENT.split(cmd)
-    )
+def runs_bare_pytest(tokens: list[str]) -> bool:
+    """Whether a simple command runs pytest from PATH, directly or as python -m pytest.
+
+    A path such as .venv/bin/pytest names an environment, so it is not bare;
+    neither is anything under `uv run`, whose program is uv.
+    """
+    name, rest = tokens[0], tokens[1:]
+    if name == "pytest":
+        return True
+    if PYTHON.fullmatch(name) and "-m" in rest:
+        return rest[rest.index("-m") + 1 :][:1] == ["pytest"]
+    return False
 
 
 data = json.load(sys.stdin)
-cmd = data.get("tool_input", {}).get("command", "")
+command = strip_quoted_content(data.get("tool_input", {}).get("command", ""))
 
-if invokes_bare_pytest(strip_quoted_content(cmd)):
+if any(runs_bare_pytest(tokens) for tokens in simple_commands(command)):
     print("Use 'uv run pytest' instead of bare 'pytest'", file=sys.stderr)
     sys.exit(2)

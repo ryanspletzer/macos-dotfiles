@@ -20,7 +20,7 @@ def creates_venv(tokens: list[str]) -> bool:
         return False
     name, rest = program(tokens), tokens[1:]
     if name == "virtualenv":
-        # a bare `virtualenv`, as in `command -v virtualenv`, creates nothing
+        # a bare `virtualenv` only prints its usage
         return bool(rest)
     if PYTHON.fullmatch(name) and "-m" in rest:
         module = rest[rest.index("-m") + 1 :]
