@@ -20,7 +20,7 @@ if data.get("tool_name") != "Bash":
 command = strip_quoted_content(data.get("tool_input", {}).get("command", ""))
 
 for tokens in simple_commands(command):
-    # a bare `pipx`, as in `command -v pipx`, runs nothing
+    # a bare `pipx` only prints its usage
     if program(tokens) == "pipx" and len(tokens) > 1:
         print(HINTS.get(tokens[1], "Use 'uvx' or 'uv tool' instead of 'pipx'"), file=sys.stderr)
         sys.exit(2)
