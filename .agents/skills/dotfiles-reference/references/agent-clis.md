@@ -23,10 +23,6 @@ and Google Antigravity CLI (`agy`).
     strips heredocs, quoted strings, and comments so enforcement hooks
     only match actual command tokens (not keywords in commit messages,
     echo strings, etc.)
-  - `approve-variants.py` - Auto-approves safe Bash command variants
-    (handles wrappers like `timeout`, env vars, `.venv/bin/`);
-    wired only through the Cursor and Antigravity adapters,
-    because Claude Code's auto mode and Codex's sandbox decide approvals themselves
   - `check-uv-pytest.py` - Enforces `uv run pytest` instead of bare `pytest`
   - `check-uv-venv.py` - Enforces `uv venv` instead of `python -m venv`
     or `virtualenv`
@@ -86,6 +82,12 @@ source-controllable, so `adapters/cursor-session-context.py` injects
 fully git-tracked and identical across accounts/machines.
 If Cursor fixes disk-based user rules, that can replace the hook.
 Sounds are stop / attention (Cursor's attention sound plays on deny).
+Approvals: the CLI runs in Auto-review mode,
+where a server classifier auto-runs safe tool calls and prompts for the rest.
+That is `"approvalMode": "auto-review"` in `~/.cursor/cli-config.json`
+(machine state, untracked — re-set it on a new machine,
+or start with `cursor-agent --auto-review`).
+The shell-gate hook only denies; it never approves a command.
 
 Cursor's `.cursor/.gitignore` is Cursor-managed;
 user additions live below the managed block
@@ -123,9 +125,8 @@ wrapping them in a group makes the whole file fail validation,
 disabling every hook in it
 (check `~/.gemini/antigravity-cli/log/cli-*.log` for
 `Failed to parse hooks file`).
-In headless `--print` mode agy auto-denies permission prompts
-even when the PreToolUse hook returns `allow`;
-deny decisions are honored in all modes.
+In headless `--print` mode agy auto-denies permission prompts;
+deny decisions from the hook are honored in all modes.
 Machine state the old Gemini CLI wrote to `~/.gemini/`
 (oauth creds, history, settings) stays untracked
 via the `.gitignore` un-ignore block.

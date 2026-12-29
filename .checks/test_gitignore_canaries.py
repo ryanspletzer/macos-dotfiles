@@ -108,7 +108,7 @@ MUST_STAY_TRACKED = [
     "AGENTS.md",
     ".agents/AGENTS.md",
     "git/AGENTS.md",
-    ".agents/hooks/approve-variants.py",
+    ".agents/hooks/check-uv-cooldown.py",
     ".agents/hooks/tests/_harness.py",
     ".agents/skills/dotfiles-reference/SKILL.md",
     ".agents/skills/sync-dev-machine-packages/SKILL.md",
