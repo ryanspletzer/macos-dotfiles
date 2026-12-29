@@ -11,12 +11,11 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import sys
 from typing import NoReturn
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _utils import strip_quoted_content
+from _utils import simple_commands, strip_quoted_content
 
 data = json.load(sys.stdin)
 if data.get("tool_name") != "Bash":
@@ -29,24 +28,6 @@ if "--exclude-newer" in cmd or "UV_EXCLUDE_NEWER=" in cmd:
     sys.exit(0)
 
 HELP = {"--version", "-V", "--help", "-h"}
-WRAPPERS = {"sudo", "command", "env", "exec", "nohup", "time"}
-
-
-def command_tokens(segment: str) -> list[str]:
-    """Tokens of a segment after env assignments and wrapper commands."""
-    tokens = segment.split()
-    i = 0
-    while i < len(tokens):
-        tok = tokens[i]
-        if re.match(r"[A-Za-z_]\w*=", tok) or tok in WRAPPERS:
-            i += 1
-        elif tok == "timeout":
-            i += 1
-            while i < len(tokens) and (tokens[i].startswith("-") or re.match(r"\d", tokens[i])):
-                i += 1
-        else:
-            break
-    return tokens[i:]
 
 
 def project_sets_cooldown(start: object) -> bool:
@@ -81,10 +62,7 @@ def block(family: str) -> NoReturn:
 
 
 project_checked = None
-for segment in re.split(r"[;&|()\n]+", cmd):
-    toks = command_tokens(segment)
-    if not toks:
-        continue
+for toks in simple_commands(cmd):
     helping = any(t in HELP for t in toks)
     if toks[0] == "uvx":
         if len(toks) > 1 and not helping:
