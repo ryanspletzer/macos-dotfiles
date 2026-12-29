@@ -51,6 +51,7 @@ def runtime_aliases(shell: str) -> dict[str, str]:
         capture_output=True,
         text=True,
         timeout=60,
+        check=False,
     )
     aliases = {}
     for line in proc.stdout.splitlines():
@@ -122,6 +123,7 @@ def runtime_env(shell: str) -> dict[str, str]:
         text=True,
         timeout=60,
         env=MINIMAL_ENV,
+        check=False,
     )
     contributed = {}
     for entry in proc.stdout.split("\0"):

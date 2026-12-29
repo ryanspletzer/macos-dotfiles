@@ -33,6 +33,7 @@ def tracked(pattern: str) -> list[str]:
         capture_output=True,
         text=True,
         timeout=10,
+        check=False,
     )
     return proc.stdout.splitlines()
 
@@ -49,6 +50,7 @@ def run(cmd: list[str], timeout: int = 60) -> subprocess.CompletedProcess[str]:
         capture_output=True,
         text=True,
         timeout=timeout,
+        check=False,
     )
 
 

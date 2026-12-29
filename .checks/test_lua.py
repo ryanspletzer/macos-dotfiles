@@ -21,5 +21,6 @@ def test_stylua_clean() -> None:
         capture_output=True,
         text=True,
         timeout=60,
+        check=False,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr

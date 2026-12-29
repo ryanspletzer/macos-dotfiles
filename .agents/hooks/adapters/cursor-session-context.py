@@ -13,14 +13,14 @@ Registered in ~/.cursor/hooks.json under sessionStart.
 """
 
 import json
-import os
 import sys
+from pathlib import Path
 
 sys.stdin.read()
 
-path = os.path.expanduser("~/.agents/AGENTS.md")
+path = Path("~/.agents/AGENTS.md").expanduser()
 try:
-    with open(path, encoding="utf-8") as f:
+    with path.open(encoding="utf-8") as f:
         content = f.read().strip()
 except OSError:
     print("{}")

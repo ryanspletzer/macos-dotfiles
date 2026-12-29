@@ -61,6 +61,7 @@ def tracked(pattern: str) -> list[str]:
         capture_output=True,
         text=True,
         timeout=10,
+        check=False,
     )
     return proc.stdout.splitlines()
 
@@ -120,9 +121,11 @@ def test_at_references_resolve() -> None:
     broken = []
     for md in tracked("*.md"):
         text = (REPO / md).read_text()
-        for ref in re.findall(r"@~/([\w./-]+)", text):
-            if not (REPO / ref).exists():
-                broken.append(f"{md} -> @~/{ref}")
+        broken.extend(
+            f"{md} -> @~/{ref}"
+            for ref in re.findall(r"@~/([\w./-]+)", text)
+            if not (REPO / ref).exists()
+        )
     assert broken == []
 
 

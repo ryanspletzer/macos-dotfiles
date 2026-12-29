@@ -22,6 +22,7 @@ def test_markdownlint_clean() -> None:
         capture_output=True,
         text=True,
         timeout=10,
+        check=False,
     ).stdout.splitlines()
     proc = subprocess.run(
         ["markdownlint-cli2", *files],
@@ -29,5 +30,6 @@ def test_markdownlint_clean() -> None:
         capture_output=True,
         text=True,
         timeout=120,
+        check=False,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
