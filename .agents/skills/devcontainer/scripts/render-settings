@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Derive the container's Claude Code settings from the host's.
 #
-# Keeps what is portable (env, the PreToolUse hooks under ~/.agents, model,
-# theme) and drops what is macOS-only or host-specific (sound hooks, the
-# status line, marketplaces, sandbox and permission paths).
+# Keeps what is portable (env, any PreToolUse hooks, model, theme) and drops
+# what is macOS-only or host-specific (sound hooks, the status line,
+# marketplaces, sandbox and permission paths). The enforcement hooks are not
+# in the host's settings: they ship in the house-baseline plugin, which the
+# container loads like the other house plugins.
 #
 # Plugins are not installed in the container. The host's installed copies of
 # the enabled plugins from the house marketplace are mounted read-only by

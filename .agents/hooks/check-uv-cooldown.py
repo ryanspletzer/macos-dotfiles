@@ -55,7 +55,7 @@ def project_sets_cooldown(start: object) -> bool:
 def block(family: str) -> NoReturn:
     print(
         f'Pass --exclude-newer "3 days" to {family} '
-        "(dependency cool-down; see ~/.agents/AGENTS.md)",
+        "(dependency cool-down; see the house-rules skill)",
         file=sys.stderr,
     )
     sys.exit(2)
