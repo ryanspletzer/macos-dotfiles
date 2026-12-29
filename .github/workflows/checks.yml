@@ -11,7 +11,7 @@ permissions:
 env:
   # Pins uv's view of PyPI and keys the uv cache below.
   # Bump this date to pick up newer tool releases and invalidate the cache.
-  UV_EXCLUDE_NEWER: "2026-12-05"
+  UV_EXCLUDE_NEWER: "2026-12-26"
   # Pins the uv binary itself and keys the cache below; a floating "latest"
   # uv can change the cache format (as 0.11.30 did), which orphans the
   # restored cache and hard-fails under UV_OFFLINE=1. Bump with the date.
@@ -43,7 +43,7 @@ jobs:
         run: echo "UV_OFFLINE=1" >> "$GITHUB_ENV"
 
       - name: Install verification tools
-        run: |
+        run: | # zizmor: ignore[adhoc-packages] a global CLI has no lockfile; --min-release-age holds the cool-down
           # Homebrew ships on the Ubuntu image but is not on PATH. It installs
           # the versions the Mac runs, where apt lags (fish, shellcheck), and
           # zsh, which macOS has built in.
@@ -58,6 +58,13 @@ jobs:
 
       - name: Lint workflows
         run: actionlint
+
+      # actionlint checks the workflows are valid; zizmor checks they are safe.
+      - name: Audit workflows
+        run: make audit
+
+      - name: Check spelling
+        run: make spell
 
       - name: Lint Python
         run: make lint

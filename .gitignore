@@ -120,6 +120,7 @@ __pycache__/
 !/.markdownlint.yaml
 !/.oh-my-posh
 !/.tmux.conf
+!/.typos.toml
 !/.profile
 !/.yamllint
 !/.shellcheckrc
