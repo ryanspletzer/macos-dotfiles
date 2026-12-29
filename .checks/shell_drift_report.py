@@ -21,6 +21,8 @@ its alias and environment model is a different universe.
 Run: python3 .checks/shell_drift_report.py
 """
 
+from __future__ import annotations
+
 import hashlib
 import os
 import re
@@ -43,7 +45,7 @@ ALIAS_LINE = {
 }
 
 
-def runtime_aliases(shell):
+def runtime_aliases(shell: str) -> dict[str, str]:
     proc = subprocess.run(
         [shell, "-ic", "alias"],
         capture_output=True,
@@ -59,7 +61,7 @@ def runtime_aliases(shell):
     return aliases
 
 
-def unquote(value):
+def unquote(value: str) -> str:
     value = value.strip()
     if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
         value = value[1:-1]
@@ -113,7 +115,7 @@ INTENTIONAL_ENV = {
 }
 
 
-def runtime_env(shell):
+def runtime_env(shell: str) -> dict[str, str]:
     proc = subprocess.run(
         [shell, "-lic", "/usr/bin/env -0"],
         capture_output=True,
@@ -129,7 +131,7 @@ def runtime_env(shell):
     return contributed
 
 
-def display(name, value):
+def display(name: str, value: str | None) -> str:
     if value is None:
         return "(not set)"
     if SENSITIVE_NAME.search(name):
@@ -140,7 +142,7 @@ def display(name, value):
     return value
 
 
-def path_segment_report(table):
+def path_segment_report(table: dict[str, dict[str, str]]) -> list[tuple[str, list[str]]]:
     """Compare PATH additions (beyond the scrubbed baseline) as sets."""
     base = set(MINIMAL_ENV["PATH"].split(":"))
     segments = {
@@ -155,7 +157,7 @@ def path_segment_report(table):
     return drifted
 
 
-def report_env_drift():
+def report_env_drift() -> None:
     table = {shell: runtime_env(shell) for shell in SHELLS}
     skip = set(VOLATILE_ENV) | set(INTENTIONAL_ENV) | {"PATH"}
     names = sorted(set().union(*table.values()) - skip)
@@ -199,7 +201,7 @@ def report_env_drift():
     print("If a divergence is deliberate, add it to INTENTIONAL_ENV in this script.")
 
 
-def report_alias_drift():
+def report_alias_drift() -> None:
     table = {shell: runtime_aliases(shell) for shell in SHELLS}
     names = sorted(set().union(*table.values()) - set(INTENTIONAL))
 
@@ -227,7 +229,7 @@ def report_alias_drift():
     print("If a divergence is deliberate, add it to INTENTIONAL in this script.")
 
 
-def main():
+def main() -> None:
     report_alias_drift()
     print()
     report_env_drift()

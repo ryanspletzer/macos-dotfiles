@@ -31,7 +31,7 @@ ANALYZED_FILES = [
 pytestmark = pytest.mark.skipif(shutil.which("pwsh") is None, reason="pwsh not installed")
 
 
-def pwsh(script, timeout=180):
+def pwsh(script: str, timeout: int = 180) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         ["pwsh", "-NoProfile", "-NonInteractive", "-Command", script],
         cwd=REPO,
@@ -42,13 +42,13 @@ def pwsh(script, timeout=180):
 
 
 @functools.lru_cache(maxsize=1)
-def has_scriptanalyzer():
+def has_scriptanalyzer() -> bool:
     proc = pwsh("if (Get-Module -ListAvailable PSScriptAnalyzer) { 'yes' }")
     return "yes" in proc.stdout
 
 
 @pytest.mark.parametrize("path", ANALYZED_FILES)
-def test_scriptanalyzer_clean(path):
+def test_scriptanalyzer_clean(path: str) -> None:
     if not has_scriptanalyzer():
         pytest.skip("PSScriptAnalyzer not installed")
     script = (
@@ -61,24 +61,24 @@ def test_scriptanalyzer_clean(path):
     assert proc.returncode == 0, f"{path}:\n{proc.stdout}{proc.stderr}"
 
 
-def test_module_manifest_is_valid():
+def test_module_manifest_is_valid() -> None:
     proc = pwsh(f"Test-ModuleManifest '{MODULE_DIR}/Profile.psd1' -ErrorAction Stop | Out-Null")
     assert proc.returncode == 0, proc.stderr
 
 
-def test_module_imports_cleanly():
+def test_module_imports_cleanly() -> None:
     proc = pwsh(f"Import-Module './{MODULE_DIR}/Profile.psd1' -ErrorAction Stop")
     assert proc.returncode == 0, proc.stderr
     assert proc.stderr == ""
 
 
 @functools.lru_cache(maxsize=1)
-def has_pester():
+def has_pester() -> bool:
     proc = pwsh("if (Get-Module -ListAvailable Pester) { 'yes' }")
     return "yes" in proc.stdout
 
 
-def test_pester_suite_passes():
+def test_pester_suite_passes() -> None:
     if not has_pester():
         pytest.skip("Pester not installed")
     script = (

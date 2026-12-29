@@ -21,7 +21,7 @@ SEGMENT = re.compile(r"&&|\|\||[;|\n]")
 PACKAGE_COMMAND = re.compile(r"\s*(?:\w+=\S*\s+)*uv\s+(?:add|remove|pip|lock|sync|tree|export)\b")
 
 
-def invokes_bare_pytest(cmd):
+def invokes_bare_pytest(cmd: str) -> bool:
     if "uv run" in cmd:
         return False
     return any(

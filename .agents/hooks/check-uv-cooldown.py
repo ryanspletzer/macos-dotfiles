@@ -7,10 +7,13 @@ given the flag explicitly. The last two read project config, so they
 pass when the project already sets exclude-newer.
 """
 
+from __future__ import annotations
+
 import json
 import os
 import re
 import sys
+from typing import NoReturn
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _utils import strip_quoted_content
@@ -29,7 +32,7 @@ HELP = {"--version", "-V", "--help", "-h"}
 WRAPPERS = {"sudo", "command", "env", "exec", "nohup", "time"}
 
 
-def command_tokens(segment):
+def command_tokens(segment: str) -> list[str]:
     """Tokens of a segment after env assignments and wrapper commands."""
     tokens = segment.split()
     i = 0
@@ -46,7 +49,7 @@ def command_tokens(segment):
     return tokens[i:]
 
 
-def project_sets_cooldown(start):
+def project_sets_cooldown(start: object) -> bool:
     """Walk up from start looking for pyproject.toml/uv.toml with exclude-newer."""
     if not isinstance(start, str) or not start:
         return False
@@ -68,7 +71,7 @@ def project_sets_cooldown(start):
         return False
 
 
-def block(family):
+def block(family: str) -> NoReturn:
     print(
         f'Pass --exclude-newer "3 days" to {family} '
         "(dependency cool-down; see ~/.agents/AGENTS.md)",

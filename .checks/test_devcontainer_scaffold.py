@@ -14,7 +14,10 @@ import re
 import shutil
 import subprocess
 import sys
+from collections.abc import Mapping
 from pathlib import Path
+from types import ModuleType
+from typing import Any
 
 import pytest
 
@@ -26,7 +29,7 @@ RC = "ms-vscode-remote.remote-containers"
 
 
 @pytest.fixture(scope="module")
-def sc():
+def sc() -> ModuleType:
     spec = importlib.util.spec_from_file_location("scaffold_devcontainer", SCRIPT)
     assert spec is not None
     assert spec.loader is not None
@@ -37,34 +40,34 @@ def sc():
 
 
 @pytest.fixture
-def repo(tmp_path):
+def repo(tmp_path: Path) -> Path:
     root = tmp_path / "demo-repo"
     (root / ".git").mkdir(parents=True)
     return root
 
 
-def write_extensions(root, text):
+def write_extensions(root: Path, text: str) -> None:
     (root / ".vscode").mkdir(exist_ok=True)
     (root / ".vscode/extensions.json").write_text(text)
 
 
-def go(sc, path, apply=False):
+def go(sc: ModuleType, path: Path, apply: bool = False) -> dict[str, Any]:
     args = sc.parse_args(["--path", str(path), *(["--apply"] if apply else [])])
     return sc.run(args)
 
 
-def snapshot(path):
+def snapshot(path: Path) -> dict[str, str]:
     return {str(p.relative_to(path)): p.read_text() for p in path.rglob("*") if p.is_file()}
 
 
-def test_blocked_without_git_or_directory(sc, tmp_path):
+def test_blocked_without_git_or_directory(sc: ModuleType, tmp_path: Path) -> None:
     plain = tmp_path / "plain"
     plain.mkdir()
     assert go(sc, plain)["outcome"] == "BLOCKED"
     assert go(sc, tmp_path / "nope")["outcome"] == "BLOCKED"
 
 
-def test_fresh_repo_creates_named_config_without_customizations(sc, repo):
+def test_fresh_repo_creates_named_config_without_customizations(sc: ModuleType, repo: Path) -> None:
     result = go(sc, repo, apply=True)
     assert result["outcome"] == "CHANGED"
     config = json.loads((repo / ".devcontainer/devcontainer.json").read_text())
@@ -75,7 +78,7 @@ def test_fresh_repo_creates_named_config_without_customizations(sc, repo):
     assert any(".vscode/extensions.json" in n for n in result["notes"])
 
 
-def test_extensions_merged_deduped_and_remote_containers_split(sc, repo):
+def test_extensions_merged_deduped_and_remote_containers_split(sc: ModuleType, repo: Path) -> None:
     write_extensions(
         repo,
         json.dumps({"recommendations": ["a.one", RC, "A.One", "b.two"], "unwanted": ["x.y"]}),
@@ -91,7 +94,7 @@ def test_extensions_merged_deduped_and_remote_containers_split(sc, repo):
     assert edited["unwanted"] == ["x.y"]
 
 
-def test_remote_containers_appended_when_missing(sc, repo):
+def test_remote_containers_appended_when_missing(sc: ModuleType, repo: Path) -> None:
     write_extensions(repo, json.dumps({"recommendations": ["a.one"], "unwanted": ["x.y"]}))
     result = go(sc, repo, apply=True)
     edit = next(a for a in result["actions"] if a["path"] == ".vscode/extensions.json")
@@ -101,13 +104,13 @@ def test_remote_containers_appended_when_missing(sc, repo):
     assert (repo / ".vscode/extensions.json").read_text().endswith("}\n")
 
 
-def test_remote_containers_check_is_case_insensitive(sc, repo):
+def test_remote_containers_check_is_case_insensitive(sc: ModuleType, repo: Path) -> None:
     write_extensions(repo, json.dumps({"recommendations": [RC.upper()]}))
     result = go(sc, repo)
     assert [a["path"] for a in result["actions"]] == [".devcontainer/devcontainer.json"]
 
 
-def test_jsonc_extensions_left_alone_with_note(sc, repo):
+def test_jsonc_extensions_left_alone_with_note(sc: ModuleType, repo: Path) -> None:
     jsonc = '{\n  // comment\n  "recommendations": ["a.one"]\n}\n'
     write_extensions(repo, jsonc)
     result = go(sc, repo, apply=True)
@@ -119,7 +122,7 @@ def test_jsonc_extensions_left_alone_with_note(sc, repo):
 
 
 @pytest.mark.parametrize("name", [".devcontainer/devcontainer.json", ".devcontainer.json"])
-def test_existing_config_left_byte_for_byte(sc, repo, name):
+def test_existing_config_left_byte_for_byte(sc: ModuleType, repo: Path, name: str) -> None:
     target = repo / name
     target.parent.mkdir(exist_ok=True)
     target.write_bytes(b'{"image": "x"}  \n')
@@ -132,7 +135,7 @@ def test_existing_config_left_byte_for_byte(sc, repo, name):
     assert snapshot(repo) == before
 
 
-def test_existing_config_still_gets_remote_containers(sc, repo):
+def test_existing_config_still_gets_remote_containers(sc: ModuleType, repo: Path) -> None:
     (repo / ".devcontainer.json").write_text("{}\n")
     write_extensions(repo, json.dumps({"recommendations": ["a.one"]}))
     result = go(sc, repo, apply=True)
@@ -141,7 +144,7 @@ def test_existing_config_still_gets_remote_containers(sc, repo):
     assert (repo / ".devcontainer.json").read_text() == "{}\n"
 
 
-def test_dry_run_writes_nothing(sc, repo):
+def test_dry_run_writes_nothing(sc: ModuleType, repo: Path) -> None:
     write_extensions(repo, json.dumps({"recommendations": ["a.one"]}))
     before = snapshot(repo)
     result = go(sc, repo)
@@ -149,18 +152,20 @@ def test_dry_run_writes_nothing(sc, repo):
     assert snapshot(repo) == before
 
 
-def test_apply_twice_changed_then_in_sync(sc, repo):
+def test_apply_twice_changed_then_in_sync(sc: ModuleType, repo: Path) -> None:
     write_extensions(repo, json.dumps({"recommendations": ["a.one"]}))
     assert go(sc, repo, apply=True)["outcome"] == "CHANGED"
     assert go(sc, repo, apply=True)["outcome"] == "IN_SYNC"
 
 
-def test_exit_codes(sc):
+def test_exit_codes(sc: ModuleType) -> None:
     assert sc.EXIT_CODES["BLOCKED"] == 2
     assert sc.EXIT_CODES["FAILED"] == 1
 
 
-def test_json_output_shape(sc, repo, capsys, monkeypatch):
+def test_json_output_shape(
+    sc: ModuleType, repo: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setattr(sys, "argv", ["scaffold_devcontainer.py", "--path", str(repo), "--json"])
     with pytest.raises(SystemExit) as exit_info:
         sc.main()
@@ -173,7 +178,7 @@ def test_json_output_shape(sc, repo, capsys, monkeypatch):
     assert set(data["actions"][0]) == {"path", "kind", "diff"}
 
 
-def test_next_steps_printed_only_when_something_changes(sc, repo):
+def test_next_steps_printed_only_when_something_changes(sc: ModuleType, repo: Path) -> None:
     changed = sc.render(go(sc, repo), apply=False)
     assert "scripts/claude-box" in changed
     (repo / ".devcontainer.json").write_text("{}\n")
@@ -183,7 +188,11 @@ def test_next_steps_printed_only_when_something_changes(sc, repo):
 # --- render-settings and the plugin mount ------------------------------------
 
 
-def render(home, settings, installed=None):
+def render(
+    home: Path,
+    settings: Mapping[str, object],
+    installed: Mapping[str, list[dict[str, str]]] | None = None,
+) -> dict[str, Any]:
     """Run render-settings with HOME set to a fake home; return the rendered settings."""
     (home / ".claude/plugins").mkdir(parents=True, exist_ok=True)
     (home / ".claude/settings.json").write_text(json.dumps(settings))
@@ -197,7 +206,9 @@ def render(home, settings, installed=None):
     return json.loads((home / ".cache/claude-box/settings.json").read_text())
 
 
-def install(home, marketplace, name, version, scope="user"):
+def install(
+    home: Path, marketplace: str, name: str, version: str, scope: str = "user"
+) -> list[dict[str, str]]:
     path = home / ".claude/plugins/cache" / marketplace / name / version
     return [{"scope": scope, "installPath": str(path), "version": version}]
 
@@ -206,7 +217,7 @@ needs_jq = pytest.mark.skipif(shutil.which("jq") is None, reason="jq not install
 
 
 @needs_jq
-def test_render_settings_names_enabled_house_plugins_only(tmp_path):
+def test_render_settings_names_enabled_house_plugins_only(tmp_path: Path) -> None:
     settings = {
         "env": {"DISABLE_AUTOUPDATER": "1"},
         "enabledPlugins": {
@@ -246,7 +257,7 @@ def test_render_settings_names_enabled_house_plugins_only(tmp_path):
 
 
 @needs_jq
-def test_render_settings_without_plugins_sets_no_plugin_dirs(tmp_path):
+def test_render_settings_without_plugins_sets_no_plugin_dirs(tmp_path: Path) -> None:
     rendered = render(
         tmp_path, {"env": {"A": "b"}, "enabledPlugins": {"pr-flow@ryanspletzer": True}}
     )
@@ -254,8 +265,8 @@ def test_render_settings_without_plugins_sets_no_plugin_dirs(tmp_path):
     assert not render(tmp_path, {"theme": "dark"}, installed={}).get("env")
 
 
-def test_claude_box_mounts_what_render_settings_points_into():
-    def constants(name):
+def test_claude_box_mounts_what_render_settings_points_into() -> None:
+    def constants(name: str) -> dict[str, str]:
         text = (SCRIPTS / name).read_text()
         pattern = r'^readonly (HOST_PLUGINS|BOX_PLUGINS)="([^"]+)"'
         return dict(re.findall(pattern, text, re.MULTILINE))

@@ -10,7 +10,10 @@ import importlib.util
 import json
 import shutil
 import sys
+from collections.abc import Callable, Iterable
 from pathlib import Path
+from types import ModuleType
+from typing import Any, TypedDict
 
 import pytest
 
@@ -20,8 +23,16 @@ PLUGINS = ("alpha", "beta")
 SHA = "c0ffee" * 6 + "c0ff"
 
 
+class CliState(TypedDict):
+    """What the fake CLIs have installed, were asked to run, and do about it."""
+
+    installed: set[str]
+    calls: list[list[str]]
+    effect: Callable[[list[str]], bool]
+
+
 @pytest.fixture(scope="module")
-def sp():
+def sp() -> ModuleType:
     spec = importlib.util.spec_from_file_location("sync_agent_plugins", SCRIPT)
     assert spec is not None
     assert spec.loader is not None
@@ -32,7 +43,7 @@ def sp():
 
 
 @pytest.fixture
-def source(tmp_path):
+def source(tmp_path: Path) -> Path:
     root = tmp_path / "marketplace"
     entries = []
     for name in PLUGINS:
@@ -48,13 +59,13 @@ def source(tmp_path):
 
 
 @pytest.fixture
-def home(tmp_path):
+def home(tmp_path: Path) -> Path:
     path = tmp_path / "home"
     path.mkdir()
     return path
 
 
-def copy_dir(home, tool, name):
+def copy_dir(home: Path, tool: str, name: str) -> Path:
     """Where each fake CLI keeps its copy of a plugin."""
     return {
         "claude": home / ".claude/plugins/cache/house" / name / "abc123",
@@ -65,7 +76,7 @@ def copy_dir(home, tool, name):
     }[tool]
 
 
-def place(home, source, tool, name, text=None):
+def place(home: Path, source: Path, tool: str, name: str, text: str | None = None) -> None:
     """Put a copy of a plugin where the tool keeps it; ``text`` makes it stale."""
     target = copy_dir(home, tool, name)
     shutil.rmtree(target, ignore_errors=True)
@@ -79,22 +90,25 @@ def place(home, source, tool, name, text=None):
         index.write_text(json.dumps(data))
 
 
-def place_all(home, source, tools):
+def place_all(home: Path, source: Path, tools: Iterable[str]) -> None:
     for tool in tools:
         for name in PLUGINS:
             place(home, source, tool, name)
 
 
 @pytest.fixture
-def cli(sp, monkeypatch, home, source):
+def cli(sp: ModuleType, monkeypatch: pytest.MonkeyPatch, home: Path, source: Path) -> CliState:
     """Fake the CLIs: record commands, and let chosen ones behave like an install."""
-    state = {"installed": {"claude", "copilot", "codex", "cursor-agent", "agy"}, "calls": []}
-    state["effect"] = lambda command: True
+    state: CliState = {
+        "installed": {"claude", "copilot", "codex", "cursor-agent", "agy"},
+        "calls": [],
+        "effect": lambda command: True,
+    }
 
-    def which(binary):
+    def which(binary: str) -> str | None:
         return f"/bin/{binary}" if binary in state["installed"] else None
 
-    def sh(command):
+    def sh(command: list[str]) -> tuple[bool, str]:
         if command[0] == "git":
             return True, SHA
         state["calls"].append(command)
@@ -105,19 +119,21 @@ def cli(sp, monkeypatch, home, source):
     return state
 
 
-def go(sp, home, source, *extra):
+def go(sp: ModuleType, home: Path, source: Path, *extra: str) -> dict[str, Any]:
     args = sp.parse_args(["--source", str(source), "--home", str(home), "--repo", "o/r", *extra])
     return sp.run(args)
 
 
-def by(result, tool):
+def by(result: dict[str, Any], tool: str) -> dict[str, dict[str, str]]:
     return {row["plugin"]: row for row in result["results"] if row["tool"] == tool}
 
 
 ALL = ("claude", "copilot", "codex", "cursor", "antigravity")
 
 
-def test_everything_in_sync_runs_nothing(sp, cli, home, source):
+def test_everything_in_sync_runs_nothing(
+    sp: ModuleType, cli: CliState, home: Path, source: Path
+) -> None:
     place_all(home, source, ALL)
     result = go(sp, home, source, "--apply")
     assert result["outcome"] == "IN_SYNC"
@@ -128,7 +144,9 @@ def test_everything_in_sync_runs_nothing(sp, cli, home, source):
     assert cli["calls"] == []
 
 
-def test_tool_leftovers_do_not_make_a_copy_stale(sp, cli, home, source):
+def test_tool_leftovers_do_not_make_a_copy_stale(
+    sp: ModuleType, cli: CliState, home: Path, source: Path
+) -> None:
     place_all(home, source, ALL)
     (copy_dir(home, "claude", "alpha") / ".in_use").write_text("")
     cache = copy_dir(home, "codex", "alpha") / "skills/alpha/__pycache__"
@@ -137,7 +155,9 @@ def test_tool_leftovers_do_not_make_a_copy_stale(sp, cli, home, source):
     assert go(sp, home, source)["outcome"] == "IN_SYNC"
 
 
-def test_uninstalled_cli_is_skipped(sp, cli, home, source):
+def test_uninstalled_cli_is_skipped(
+    sp: ModuleType, cli: CliState, home: Path, source: Path
+) -> None:
     place_all(home, source, ("claude",))
     cli["installed"] = {"claude"}
     result = go(sp, home, source, "--apply")
@@ -146,7 +166,9 @@ def test_uninstalled_cli_is_skipped(sp, cli, home, source):
     assert cli["calls"] == []
 
 
-def test_dry_run_plans_install_and_refresh_without_running(sp, cli, home, source):
+def test_dry_run_plans_install_and_refresh_without_running(
+    sp: ModuleType, cli: CliState, home: Path, source: Path
+) -> None:
     place_all(home, source, ALL)
     place(home, source, "copilot", "alpha", text="old\n")
     shutil.rmtree(copy_dir(home, "antigravity", "beta"))
@@ -162,12 +184,14 @@ def test_dry_run_plans_install_and_refresh_without_running(sp, cli, home, source
     assert cli["calls"] == []
 
 
-def test_apply_refreshes_stale_and_installs_missing(sp, cli, home, source):
+def test_apply_refreshes_stale_and_installs_missing(
+    sp: ModuleType, cli: CliState, home: Path, source: Path
+) -> None:
     place_all(home, source, ALL)
     place(home, source, "codex", "alpha", text="old\n")
     shutil.rmtree(copy_dir(home, "codex", "beta").parent)
 
-    def effect(command):
+    def effect(command: list[str]) -> bool:
         if command[:3] == ["codex", "plugin", "add"]:
             place(home, source, "codex", command[3].split("@")[0])
         return True
@@ -187,7 +211,9 @@ def test_apply_refreshes_stale_and_installs_missing(sp, cli, home, source):
     ]
 
 
-def test_known_marketplace_is_updated_and_claude_installs_or_updates(sp, cli, home, source):
+def test_known_marketplace_is_updated_and_claude_installs_or_updates(
+    sp: ModuleType, cli: CliState, home: Path, source: Path
+) -> None:
     place(home, source, "claude", "alpha", text="old\n")
     (home / ".claude/plugins/known_marketplaces.json").write_text(json.dumps({"house": {}}))
     cli["installed"] = {"claude"}
@@ -204,13 +230,15 @@ def test_known_marketplace_is_updated_and_claude_installs_or_updates(sp, cli, ho
     assert claude["beta"]["note"].startswith("still MISSING")
 
 
-def test_failed_command_is_reported_and_other_plugins_continue(sp, cli, home, source):
+def test_failed_command_is_reported_and_other_plugins_continue(
+    sp: ModuleType, cli: CliState, home: Path, source: Path
+) -> None:
     place_all(home, source, ("copilot",))
     for name in PLUGINS:
         place(home, source, "copilot", name, text="old\n")
     cli["installed"] = {"copilot"}
 
-    def effect(command):
+    def effect(command: list[str]) -> bool:
         if command[-1] == "alpha@house":
             return False
         if command[-1] == "beta@house":
@@ -226,7 +254,9 @@ def test_failed_command_is_reported_and_other_plugins_continue(sp, cli, home, so
     assert copilot["beta"]["outcome"] == "REFRESHED"
 
 
-def test_failed_prepare_stops_the_tool(sp, cli, home, source):
+def test_failed_prepare_stops_the_tool(
+    sp: ModuleType, cli: CliState, home: Path, source: Path
+) -> None:
     place(home, source, "copilot", "alpha", text="old\n")
     cli["installed"] = {"copilot"}
     cli["effect"] = lambda command: False
@@ -235,12 +265,14 @@ def test_failed_prepare_stops_the_tool(sp, cli, home, source):
     assert {row["outcome"] for row in by(result, "copilot").values()} == {"FAILED"}
 
 
-def test_cursor_removes_then_readds_the_marketplace_once(sp, cli, home, source):
+def test_cursor_removes_then_readds_the_marketplace_once(
+    sp: ModuleType, cli: CliState, home: Path, source: Path
+) -> None:
     place_all(home, source, ("cursor",))
     place(home, source, "cursor", "alpha", text="old\n")
     cli["installed"] = {"cursor-agent", "cursor-dequarantine"}
 
-    def effect(command):
+    def effect(command: list[str]) -> bool:
         if "add" in command:
             place(home, source, "cursor", "alpha")
         return True
@@ -264,7 +296,9 @@ def test_cursor_removes_then_readds_the_marketplace_once(sp, cli, home, source):
     assert result["outcome"] == "CHANGED"
 
 
-def test_blocked_when_the_catalog_is_missing_or_lists_no_directory(sp, cli, home, source, tmp_path):
+def test_blocked_when_the_catalog_is_missing_or_lists_no_directory(
+    sp: ModuleType, cli: CliState, home: Path, source: Path, tmp_path: Path
+) -> None:
     assert go(sp, home, tmp_path / "nope")["outcome"] == "BLOCKED"
     shutil.rmtree(source / "plugins/beta")
     result = go(sp, home, source)
@@ -273,8 +307,8 @@ def test_blocked_when_the_catalog_is_missing_or_lists_no_directory(sp, cli, home
     assert result["results"] == []
 
 
-def test_outcome_precedence_and_exit_codes(sp):
-    def rows(*outcomes):
+def test_outcome_precedence_and_exit_codes(sp: ModuleType) -> None:
+    def rows(*outcomes: str) -> list[dict[str, str]]:
         return [{"outcome": outcome} for outcome in outcomes]
 
     assert sp.outcome_of(rows("IN_SYNC", "SKIPPED")) == "IN_SYNC"
@@ -285,7 +319,14 @@ def test_outcome_precedence_and_exit_codes(sp):
     assert sp.EXIT_CODES["FAILED"] == 1
 
 
-def test_json_output_shape_and_render(sp, cli, home, source, capsys, monkeypatch):
+def test_json_output_shape_and_render(
+    sp: ModuleType,
+    cli: CliState,
+    home: Path,
+    source: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     place_all(home, source, ALL)
     argv = ["x", "--source", str(source), "--home", str(home), "--repo", "o/r", "--json"]
     monkeypatch.setattr(sys, "argv", argv)

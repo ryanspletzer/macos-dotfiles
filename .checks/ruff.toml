@@ -22,12 +22,15 @@ select = [
     "SIM", # flake8-simplify
     "C4",  # flake8-comprehensions
     "RUF", # ruff-specific rules
+    "ANN", # flake8-annotations: every function signature is fully type-hinted
 ]
 ignore = [
     # Every script here exists to run git, gh, or uv from PATH with
     # arguments it builds itself; these two fire on each such call.
     "S603", # subprocess call without shell=True
     "S607", # starting a process with a partial executable path
+    # An explicit Any is still a hint; mypy decides where Any is too loose.
+    "ANN401", # typing.Any in a signature
 ]
 
 [lint.per-file-ignores]

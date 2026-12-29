@@ -9,7 +9,7 @@ import pytest
 REPO = Path(__file__).resolve().parent.parent
 
 
-def test_actionlint_clean():
+def test_actionlint_clean() -> None:
     if shutil.which("actionlint") is None:
         pytest.skip("actionlint not installed")
     proc = subprocess.run(
