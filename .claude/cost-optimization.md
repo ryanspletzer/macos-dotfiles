@@ -220,8 +220,6 @@ wc -l ~/.agents/AGENTS.md ~/AGENTS.md ~/.claude/CLAUDE.md ~/git/AGENTS.md ~/git/
 
 ## Remaining levers
 
-- [x] `PreToolUse` hook (`filter-test-output.py`) filters test output to failures only —
-  cuts tens of thousands of log tokens to hundreds.
 - [ ] `MAX_THINKING_TOKENS=8000` to cap reasoning spend, or disable thinking in `/config`
   for simple work (effort currently left at default by choice).
 

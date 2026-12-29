@@ -6,10 +6,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ~/.agents/hooks/approve-variants.py"
-          },
-          {
-            "type": "command",
             "command": "python3 ~/.agents/hooks/check-uv-pytest.py"
           },
           {
@@ -27,10 +23,6 @@
           {
             "type": "command",
             "command": "python3 ~/.agents/hooks/check-uv-cooldown.py"
-          },
-          {
-            "type": "command",
-            "command": "python3 ~/.agents/hooks/filter-test-output.py"
           }
         ]
       }

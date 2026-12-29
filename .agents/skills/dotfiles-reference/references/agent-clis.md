@@ -24,7 +24,9 @@ and Google Antigravity CLI (`agy`).
     only match actual command tokens (not keywords in commit messages,
     echo strings, etc.)
   - `approve-variants.py` - Auto-approves safe Bash command variants
-    (handles wrappers like `timeout`, env vars, `.venv/bin/`)
+    (handles wrappers like `timeout`, env vars, `.venv/bin/`);
+    wired only through the Cursor and Antigravity adapters,
+    because Claude Code's auto mode and Codex's sandbox decide approvals themselves
   - `check-uv-pytest.py` - Enforces `uv run pytest` instead of bare `pytest`
   - `check-uv-venv.py` - Enforces `uv venv` instead of `python -m venv`
     or `virtualenv`
@@ -35,10 +37,8 @@ and Google Antigravity CLI (`agy`).
   - `check-uv-cooldown.py` - Blocks `uvx`, `uv tool install`/`run`/`upgrade`,
     `uv run --with`, and `uv pip install` without `--exclude-newer "3 days"`
     (the cool-down does not apply outside a project)
-  - `filter-test-output.py` - Rewrites known test-runner commands to log
-    full output and surface only failures + summary
-  - `adapters/cursor-shell-gate.py`, `adapters/cursor-filter-tests.py` -
-    bridge the shared scripts to Cursor's hook dialect
+  - `adapters/cursor-shell-gate.py` -
+    bridges the shared scripts to Cursor's hook dialect
   - `adapters/cursor-session-context.py` - injects `~/.agents/AGENTS.md` into
     Cursor sessions as context (sessionStart hook)
   - `adapters/antigravity-shell-gate.py` - bridges the shared scripts to
