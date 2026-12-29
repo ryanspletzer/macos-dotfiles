@@ -7,6 +7,9 @@ vim.opt.autoread = true
 -- System clipboard integration
 vim.opt.clipboard = "unnamedplus"
 
+-- Python language server: ty instead of LazyVim's default pyright
+vim.g.lazyvim_python_lsp = "ty"
+
 -- Use absolute line numbers (disable LazyVim's default relative numbers)
 vim.opt.relativenumber = false
 
