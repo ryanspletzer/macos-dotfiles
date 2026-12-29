@@ -9,8 +9,9 @@ exist and that the tools stay in sync where they are meant to:
 - every ~/.agents/hooks/*.py referenced by a tool's hook config exists
 - Claude Code wires none of them: it loads the enforcement hooks from the
   house-baseline plugin, and wiring them here too would run each one twice
-- the enforcement hooks in ~/.agents/hooks, which Codex, Cursor, and
-  Antigravity run, are byte-for-byte copies of the plugin's
+- Codex wires every enforcement hook in ~/.agents/hooks. Those scripts are
+  not tracked: the sync-agent-plugins skill copies them from the plugin, so
+  run it before these tests on a fresh checkout
 - every shared skill in ~/.agents/skills has a SKILL.md and a per-skill
   symlink in the Claude and Codex skill dirs that resolves to it
 - the Cursor and Antigravity skill dirs are whole-directory symlinks to
@@ -21,7 +22,6 @@ exist and that the tools stay in sync where they are meant to:
   (2.1.277+) reads AGENTS.md natively in ~ and every session beneath it
 """
 
-import json
 import re
 import subprocess
 from pathlib import Path
@@ -74,7 +74,10 @@ def test_referenced_hook_scripts_exist(config: str) -> None:
     refs = hook_refs(config)
     assert refs, f"no ~/.agents/hooks references found in {config}"
     missing = sorted(ref for ref in refs if not (REPO / ref).is_file())
-    assert missing == [], f"{config} references missing scripts: {missing}"
+    assert missing == [], (
+        f"{config} references missing scripts: {missing}; "
+        "the enforcement hooks come from the sync-agent-plugins skill"
+    )
 
 
 def test_claude_wires_no_shared_hooks() -> None:
@@ -82,31 +85,6 @@ def test_claude_wires_no_shared_hooks() -> None:
 
 
 PLUGIN_HOOKS = ["_utils.py", *sorted(p.name for p in (REPO / ".agents/hooks").glob("check-*.py"))]
-
-
-def installed_plugin_hooks() -> Path | None:
-    """The hooks directory of the house-baseline plugin Claude Code has installed."""
-    record = Path.home() / ".claude/plugins/installed_plugins.json"
-    try:
-        installs = json.loads(record.read_text())["plugins"]["house-baseline@ryanspletzer"]
-    except (OSError, ValueError, KeyError):
-        return None
-    for install in installs:
-        hooks = Path(install.get("installPath", "")) / "hooks"
-        if hooks.is_dir():
-            return hooks
-    return None
-
-
-@pytest.mark.parametrize("name", PLUGIN_HOOKS)
-def test_enforcement_hook_matches_the_plugin_copy(name: str) -> None:
-    plugin_hooks = installed_plugin_hooks()
-    if plugin_hooks is None:
-        pytest.skip("house-baseline plugin with hooks is not installed here")
-    ours = (REPO / ".agents/hooks" / name).read_bytes()
-    assert ours == (plugin_hooks / name).read_bytes(), (
-        f"{name} differs from the house-baseline plugin; change it in agent-plugins, then copy it"
-    )
 
 
 def test_codex_wires_every_enforcement_hook() -> None:

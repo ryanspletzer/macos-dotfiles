@@ -19,11 +19,11 @@ and Google Antigravity CLI (`agy`).
   so every repo's own `AGENTS.md` loads natively
 - `.agents/hooks/` - shared PreToolUse enforcement scripts
   (Claude/Codex hook schema; identical payloads).
-  The five `check-*.py` scripts and `_utils.py` are byte-for-byte copies of
-  `plugins/house-baseline/hooks/` in `agent-plugins`, the source of truth
-  (guarded by a test where the plugin is installed):
-  change a hook there, then copy it here.
-  Claude Code loads them from the plugin; Codex, Cursor, and Antigravity run these copies:
+  The five `check-*.py` scripts and `_utils.py` are not tracked here:
+  `plugins/house-baseline/hooks/` in `agent-plugins` is their only source,
+  and the `sync-agent-plugins` skill copies them into this directory.
+  Change a hook there, then run that skill; on a new machine, run it before the first session.
+  Claude Code loads them from the plugin; Codex, Cursor, and Antigravity run the copies:
   - `_utils.py` - Shared utility module with `strip_quoted_content()`;
     strips heredocs, quoted strings, and comments so enforcement hooks
     only match actual command tokens (not keywords in commit messages,

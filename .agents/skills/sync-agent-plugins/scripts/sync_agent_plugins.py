@@ -18,6 +18,11 @@ again, so a refresh that changed nothing is reported as FAILED. A CLI that
 is not on PATH is skipped. The comparison is pure; only ``sh`` runs
 commands. Exactly one outcome is reported: IN_SYNC, WOULD_CHANGE, CHANGED,
 BLOCKED, or FAILED, with one line per tool and plugin.
+
+Codex, Cursor, and Antigravity do not load a plugin's enforcement hooks,
+so their hook configs run the scripts from ``~/.agents/hooks``. The same
+run copies each plugin's ``hooks/*.py`` there, reported under the tool
+name ``hooks``, so the marketplace stays the only source of those files.
 """
 
 from __future__ import annotations
@@ -25,6 +30,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -41,6 +47,9 @@ CATALOG = ".claude-plugin/marketplace.json"
 # Files the tools or a Python run leave beside a plugin's own files.
 IGNORED_NAMES = {"__pycache__", ".DS_Store", ".git", ".in_use", ".ruff_cache"}
 COMMAND_TIMEOUT = 180
+# Where the CLIs that load no plugin hooks run the enforcement hooks from.
+HOOKS_TOOL = "hooks"
+HOOKS_DIR = ".agents/hooks"
 
 
 class Blocked(Exception):
@@ -360,6 +369,87 @@ def sync_tool(tool: Tool, market: Market, home: Path, apply: bool) -> list[dict[
     return rows
 
 
+def hook_files(plugin_root: Path) -> dict[str, Path]:
+    """The hook scripts a plugin ships: the Python files directly in its ``hooks`` directory."""
+    return {path.name: path for path in sorted((plugin_root / "hooks").glob("*.py"))}
+
+
+def hooks_state(wanted: dict[str, Path], target: Path, extra: list[str]) -> str:
+    """MISSING, STALE, or IN_SYNC for one plugin's hook scripts in the shared hooks directory."""
+    if not any((target / name).is_file() for name in wanted):
+        return "MISSING"
+    same = all(
+        (target / name).is_file() and (target / name).read_bytes() == source.read_bytes()
+        for name, source in wanted.items()
+    )
+    return "IN_SYNC" if same and not extra else "STALE"
+
+
+def sync_hooks(market: Market, home: Path, apply: bool) -> list[dict[str, str]]:
+    """Plan, and with ``apply`` carry out, the copy of every plugin's hook scripts.
+
+    The scripts directly in the shared hooks directory are the marketplace's
+    alone: one that no plugin ships any more is removed. Its subdirectories
+    are left as they are.
+    """
+    target = home / HOOKS_DIR
+    wanted = {plugin: hook_files(root) for plugin, root in market.plugins.items()}
+    wanted = {plugin: files for plugin, files in wanted.items() if files}
+    shipped = {name for files in wanted.values() for name in files}
+
+    def extra() -> list[str]:
+        return sorted(path.name for path in target.glob("*.py") if path.name not in shipped)
+
+    def found() -> dict[str, str]:
+        return {plugin: hooks_state(files, target, extra()) for plugin, files in wanted.items()}
+
+    def row(plugin: str, outcome: str, note: str = "") -> dict[str, str]:
+        return {"tool": HOOKS_TOOL, "plugin": plugin, "outcome": outcome, "note": note}
+
+    before = found()
+    if not apply:
+        removal = f"; would remove: {', '.join(extra())}" if extra() else ""
+        verb = {"MISSING": "INSTALL", "STALE": "REFRESH"}
+        return [
+            row(plugin, "IN_SYNC")
+            if was == "IN_SYNC"
+            else row(
+                plugin,
+                f"WOULD_{verb[was]}",
+                f"would copy: {', '.join(wanted[plugin])} to ~/{HOOKS_DIR}{removal}",
+            )
+            for plugin, was in before.items()
+        ]
+
+    errors = dict.fromkeys(wanted, "")
+    for plugin, files in wanted.items():
+        if before[plugin] == "IN_SYNC":
+            continue
+        try:
+            target.mkdir(parents=True, exist_ok=True)
+            for name, source in files.items():
+                # Replace in one step: a CLI may run the hook at any moment.
+                partial = target / f".{name}.partial"
+                shutil.copyfile(source, partial)
+                os.replace(partial, target / name)
+            for name in extra():
+                (target / name).unlink()
+        except OSError as error:
+            errors[plugin] = str(error)
+
+    after = found()
+    rows = []
+    for plugin, was in before.items():
+        if was == "IN_SYNC":
+            rows.append(row(plugin, "IN_SYNC"))
+        elif after[plugin] == "IN_SYNC":
+            rows.append(row(plugin, {"MISSING": "INSTALLED", "STALE": "REFRESHED"}[was]))
+        else:
+            reason = errors[plugin] or "the copy still differs"
+            rows.append(row(plugin, "FAILED", f"still {after[plugin]}: {reason}"))
+    return rows
+
+
 def run(args: argparse.Namespace) -> dict:
     """Sync every selected tool; return the report as a dict."""
     result: dict = {"outcome": "BLOCKED", "marketplace": None, "commit": None, "results": []}
@@ -380,6 +470,8 @@ def run(args: argparse.Namespace) -> dict:
             if args.tool and tool.name not in args.tool:
                 continue
             result["results"].extend(sync_tool(tool, market, home, args.apply))
+        if not args.tool or HOOKS_TOOL in args.tool:
+            result["results"].extend(sync_hooks(market, home, args.apply))
     result["outcome"] = outcome_of(result["results"])
     return result
 
@@ -409,8 +501,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--tool",
         action="append",
-        choices=[tool.name for tool in TOOLS],
-        help="Limit to one CLI. Repeatable. Default: every CLI that is installed.",
+        choices=[*(tool.name for tool in TOOLS), HOOKS_TOOL],
+        help=(
+            "Limit to one CLI, or to the shared enforcement hooks. Repeatable. "
+            "Default: every CLI that is installed, and the hooks."
+        ),
     )
     parser.add_argument(
         "--repo",
