@@ -23,11 +23,11 @@ SKILL = REPO / ".agents/skills/dotfiles-reference"
 REFS = SKILL / "references"
 
 
-def ref_text(name):
+def ref_text(name: str) -> str:
     return (REFS / name).read_text()
 
 
-def bullet(text, label):
+def bullet(text: str, label: str) -> str:
     """Return the text of the bullet that starts with `- **label**`."""
     match = re.search(
         rf"^- \*\*{re.escape(label)}\*\*(.*?)(?=^- |^\S|\Z)",
@@ -38,7 +38,7 @@ def bullet(text, label):
     return " ".join(match.group(1).split())
 
 
-def test_index_links_every_reference_file():
+def test_index_links_every_reference_file() -> None:
     index = (SKILL / "SKILL.md").read_text()
     linked = set(re.findall(r"`(references/[\w./-]+\.md)`", index))
     on_disk = {f"references/{p.name}" for p in REFS.glob("*.md")}
@@ -48,7 +48,7 @@ def test_index_links_every_reference_file():
     )
 
 
-def test_hook_inventory_matches_hooks_dir():
+def test_hook_inventory_matches_hooks_dir() -> None:
     text = ref_text("agent-clis.md")
     start = text.index("- `.agents/hooks/`")
     end = text.index("- `.agents/skills/`")
@@ -61,7 +61,7 @@ def test_hook_inventory_matches_hooks_dir():
     )
 
 
-def test_enabled_plugins_match_settings():
+def test_enabled_plugins_match_settings() -> None:
     settings = json.loads((REPO / ".claude/settings.json").read_text())
     enabled = {key.split("@")[0] for key, on in settings["enabledPlugins"].items() if on}
     listed = {
@@ -73,14 +73,14 @@ def test_enabled_plugins_match_settings():
     )
 
 
-def test_extension_count_matches_recommendations():
+def test_extension_count_matches_recommendations() -> None:
     recommendations = json.loads((REPO / ".vscode/extensions.json").read_text())["recommendations"]
     match = re.search(r"Recommendations for the (\d+) extensions", ref_text("editors.md"))
     assert match, "editors.md has no 'Recommendations for the N extensions' sentence"
     assert int(match.group(1)) == len(recommendations)
 
 
-def test_powershell_functions_exist():
+def test_powershell_functions_exist() -> None:
     module = (REPO / ".config/powershell/Modules/Profile/1.0.0/Profile.psm1").read_text()
     defined = set(re.findall(r"^function (?:global:)?([\w-]+)", module, re.MULTILINE))
     listed = set(re.findall(r"`([A-Z][a-z]+-\w+)`", ref_text("powershell.md")))
@@ -88,7 +88,7 @@ def test_powershell_functions_exist():
     assert listed <= defined, f"not in Profile.psm1: {sorted(listed - defined)}"
 
 
-def test_tmux_plugins_match_tmux_conf():
+def test_tmux_plugins_match_tmux_conf() -> None:
     conf = (REPO / ".tmux.conf").read_text()
     declared = {
         name

@@ -53,9 +53,12 @@ DEBUG
       python3 ~/.agents/hooks/approve-variants.py
 """
 
+from __future__ import annotations
+
 import json
 import re
 import sys
+from typing import NoReturn
 
 try:
     data = json.load(sys.stdin)
@@ -69,7 +72,7 @@ if tool_name != "Bash":
     sys.exit(0)
 
 
-def approve(reason):
+def approve(reason: str) -> NoReturn:
     """Output approval JSON and exit."""
     result = {
         "hookSpecificOutput": {
@@ -89,7 +92,7 @@ if re.search(r"\$\(|`", cmd):
     sys.exit(0)
 
 
-def split_command_chain(cmd):
+def split_command_chain(cmd: str) -> list[str]:
     """Split command into segments on &&, ||, ;, |.
 
     Note: We don't split on newlines if:
@@ -102,7 +105,7 @@ def split_command_chain(cmd):
     # Protect quoted strings from splitting (replace with placeholders)
     quoted_strings = []
 
-    def save_quoted(m):
+    def save_quoted(m: re.Match[str]) -> str:
         quoted_strings.append(m.group(0))
         return f"__QUOTED_{len(quoted_strings) - 1}__"
 
@@ -122,7 +125,7 @@ def split_command_chain(cmd):
     segments = re.split(r"\s*(?:&&|\|\||;|\||&)\s*|\n", cmd)
 
     # Restore quoted strings and redirections
-    def restore(s):
+    def restore(s: str) -> str:
         s = re.sub(r"__REDIR_(\d*)_(\d*)__", r"\1>&\2", s)
         s = s.replace("__REDIR_AMPGT__", "&>")
         # Restore highest-index placeholders first: a later (single-quote) mask
@@ -379,7 +382,7 @@ SAFE_COMMANDS = [
 ]
 
 
-def strip_wrappers(cmd):
+def strip_wrappers(cmd: str) -> tuple[str, list[str]]:
     """Strip safe wrapper prefixes, return (core_cmd, list_of_wrappers)."""
     wrappers = []
     changed = True
@@ -395,7 +398,7 @@ def strip_wrappers(cmd):
     return cmd.strip(), wrappers
 
 
-def check_safe(cmd):
+def check_safe(cmd: str) -> str | None:
     """Check if command matches a safe pattern. Returns reason or None."""
     for pattern, reason in SAFE_COMMANDS:
         if re.match(pattern, cmd):
@@ -410,14 +413,14 @@ WRITE_OK_TARGETS = {"/dev/null", "/dev/stdout", "/dev/stderr"}
 WRITE_OK_PREFIXES = ("/tmp/", "/private/tmp/", "/var/folders/")  # noqa: S108 - matches temp-path prefixes in commands; creates no temp files
 
 
-def _target_is_temp(target):
+def _target_is_temp(target: str) -> bool:
     target = target.strip("'\"")
     if target in WRITE_OK_TARGETS:
         return True
     return any(target.startswith(p) for p in WRITE_OK_PREFIXES)
 
 
-def writes_outside_temp(segment, core_cmd):
+def writes_outside_temp(segment: str, core_cmd: str) -> bool:
     """True if the segment writes to a file outside the temp/null allowlist.
 
     Covers shell output redirects (>, >>, >|, &>) and tee's file operands.
@@ -442,7 +445,7 @@ def writes_outside_temp(segment, core_cmd):
     return False
 
 
-def sed_writes_or_execs(core_cmd):
+def sed_writes_or_execs(core_cmd: str) -> bool:
     """True if a sed command writes outside temp or executes a shell command.
 
     sed can write files (the w/W commands and the s///w flag) and — on GNU sed —

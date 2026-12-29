@@ -8,6 +8,7 @@ fall through to its normal permission prompt).
 """
 
 import json
+import subprocess
 
 import pytest
 from _harness import bash, run_hook
@@ -15,7 +16,7 @@ from _harness import bash, run_hook
 HOOK = "approve-variants.py"
 
 
-def decision(proc):
+def decision(proc: subprocess.CompletedProcess[str]) -> str | None:
     """Return the permissionDecision from hook stdout, or None if silent."""
     if not proc.stdout.strip():
         return None
@@ -133,27 +134,27 @@ PROMPTED = [
 
 
 @pytest.mark.parametrize("command", APPROVED)
-def test_approves_safe_command(command):
+def test_approves_safe_command(command: str) -> None:
     proc = run_hook(HOOK, bash(command))
     assert proc.returncode == 0
     assert decision(proc) == "allow"
 
 
 @pytest.mark.parametrize("command", PROMPTED)
-def test_stays_silent_on_unsafe_command(command):
+def test_stays_silent_on_unsafe_command(command: str) -> None:
     proc = run_hook(HOOK, bash(command))
     assert proc.returncode == 0
     assert decision(proc) is None
 
 
-def test_ignores_non_bash_tools():
+def test_ignores_non_bash_tools() -> None:
     payload = {"tool_name": "Read", "tool_input": {"file_path": "/etc/passwd"}}
     proc = run_hook(HOOK, payload)
     assert proc.returncode == 0
     assert decision(proc) is None
 
 
-def test_malformed_json_is_silent():
+def test_malformed_json_is_silent() -> None:
     proc = run_hook(HOOK, "not json")
     assert proc.returncode == 0
     assert proc.stdout.strip() == ""

@@ -8,12 +8,13 @@ Codex, and Cursor use.
 import json
 import subprocess
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 
 HOOKS_DIR = Path(__file__).resolve().parent.parent
 
 
-def bash(command, cwd=None):
+def bash(command: str, cwd: Path | str | None = None) -> dict[str, object]:
     """Build the PreToolUse stdin payload for a Bash tool call."""
     payload = {"tool_name": "Bash", "tool_input": {"command": command}}
     if cwd is not None:
@@ -21,7 +22,9 @@ def bash(command, cwd=None):
     return payload
 
 
-def run_hook(hook_name, payload, env=None):
+def run_hook(
+    hook_name: str, payload: Mapping[str, object] | str, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
     """Run a hook script with the given payload on stdin.
 
     payload may be a dict (JSON-encoded) or a raw string (sent as-is,

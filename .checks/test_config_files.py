@@ -30,7 +30,7 @@ JSONC_FILES = {
 }
 
 
-def tracked(pattern):
+def tracked(pattern: str) -> list[str]:
     proc = subprocess.run(
         ["git", "-C", str(REPO), "ls-files", "--", pattern],
         capture_output=True,
@@ -45,7 +45,7 @@ TOML_FILES = tracked("*.toml")
 YAML_FILES = tracked("*.yaml") + tracked("*.yml")
 
 
-def strip_jsonc(text):
+def strip_jsonc(text: str) -> str:
     """Remove // and /* */ comments (outside strings) and trailing commas."""
     out = []
     i = 0
@@ -81,7 +81,7 @@ def strip_jsonc(text):
 
 
 @pytest.mark.parametrize("path", JSON_FILES)
-def test_json_parses(path):
+def test_json_parses(path: str) -> None:
     text = (REPO / path).read_text()
     if path in JSONC_FILES:
         text = strip_jsonc(text)
@@ -89,11 +89,11 @@ def test_json_parses(path):
 
 
 @pytest.mark.parametrize("path", TOML_FILES)
-def test_toml_parses(path):
+def test_toml_parses(path: str) -> None:
     tomllib.loads((REPO / path).read_text())
 
 
-def test_yaml_lint_clean():
+def test_yaml_lint_clean() -> None:
     if shutil.which("yamllint") is None:
         pytest.skip("yamllint not installed")
     proc = subprocess.run(

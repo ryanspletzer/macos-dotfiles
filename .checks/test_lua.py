@@ -12,7 +12,7 @@ import pytest
 NVIM_DIR = Path(__file__).resolve().parent.parent / ".config/nvim"
 
 
-def test_stylua_clean():
+def test_stylua_clean() -> None:
     if shutil.which("stylua") is None:
         pytest.skip("stylua not installed")
     proc = subprocess.run(

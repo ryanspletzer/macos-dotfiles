@@ -42,7 +42,7 @@ ZED_SETTINGS = """
 
 
 @pytest.fixture
-def editors(tmp_path):
+def editors(tmp_path: Path) -> list[str]:
     nvim = tmp_path / "nvim"
     (nvim / "lua/config").mkdir(parents=True)
     (nvim / "lua/config/lazy.lua").write_text(NVIM_LAZY)
@@ -53,26 +53,28 @@ def editors(tmp_path):
     return ["--nvim-dir", str(nvim), "--emacs-init", str(emacs), "--zed-settings", str(zed)]
 
 
-def extensions_json(tmp_path, body):
+def extensions_json(tmp_path: Path, body: str) -> Path:
     repo = tmp_path / "repo"
     (repo / ".vscode").mkdir(parents=True)
     (repo / ".vscode/extensions.json").write_text(body)
     return repo
 
 
-def run(capsys, args):
+def run(capsys: pytest.CaptureFixture[str], args: list[str]) -> tuple[int, str]:
     code = report.main(args)
     return code, capsys.readouterr().out
 
 
-def test_covered(tmp_path, editors, capsys):
+def test_covered(tmp_path: Path, editors: list[str], capsys: pytest.CaptureFixture[str]) -> None:
     repo = extensions_json(tmp_path, json.dumps({"recommendations": ["ms-python.python"]}))
     code, out = run(capsys, [*editors, str(repo)])
     assert code == 0
     assert out.rstrip().endswith("COVERED")
 
 
-def test_missing_ignores_commented_out_config(tmp_path, editors, capsys):
+def test_missing_ignores_commented_out_config(
+    tmp_path: Path, editors: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
     body = json.dumps(
         {"recommendations": ["tamasfe.even-better-toml", "EditorConfig.EditorConfig"]}
     )
@@ -83,7 +85,12 @@ def test_missing_ignores_commented_out_config(tmp_path, editors, capsys):
     assert out.rstrip().endswith("GAPS (2)")
 
 
-def test_zed_extension_must_be_switched_on(tmp_path, editors, capsys, monkeypatch):
+def test_zed_extension_must_be_switched_on(
+    tmp_path: Path,
+    editors: list[str],
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     for editor in ("neovim", "emacs"):
         for ext in ("codezombiech.gitignore", "redhat.vscode-xml"):
             monkeypatch.setitem(report.INTENTIONAL, (editor, ext), "not under test")
@@ -95,7 +102,9 @@ def test_zed_extension_must_be_switched_on(tmp_path, editors, capsys, monkeypatc
     assert out.rstrip().endswith("GAPS (2)")
 
 
-def test_table_has_a_column_per_editor(tmp_path, editors, capsys):
+def test_table_has_a_column_per_editor(
+    tmp_path: Path, editors: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
     repo = extensions_json(tmp_path, json.dumps({"recommendations": ["ms-python.python"]}))
     _, out = run(capsys, [*editors, str(repo)])
     lines = out.splitlines()
@@ -103,7 +112,9 @@ def test_table_has_a_column_per_editor(tmp_path, editors, capsys):
     assert lines[2].split() == ["ms-python.python", "covered", "covered", "covered"]
 
 
-def test_unmapped_extension_is_a_gap(tmp_path, editors, capsys):
+def test_unmapped_extension_is_a_gap(
+    tmp_path: Path, editors: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
     body = json.dumps({"recommendations": ["nobody.unknown-extension"]})
     code, out = run(capsys, [*editors, str(extensions_json(tmp_path, body))])
     assert code == 2
@@ -111,14 +122,21 @@ def test_unmapped_extension_is_a_gap(tmp_path, editors, capsys):
     assert out.rstrip().endswith("GAPS (1)")
 
 
-def test_vscode_only_extension_is_not_a_gap(tmp_path, editors, capsys):
+def test_vscode_only_extension_is_not_a_gap(
+    tmp_path: Path, editors: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
     body = json.dumps({"recommendations": ["ms-vscode-remote.remote-containers"]})
     code, out = run(capsys, [*editors, str(extensions_json(tmp_path, body))])
     assert code == 0
     assert "not needed" in out
 
 
-def test_intentional_gap_is_reported_but_not_counted(tmp_path, editors, capsys, monkeypatch):
+def test_intentional_gap_is_reported_but_not_counted(
+    tmp_path: Path,
+    editors: list[str],
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setitem(
         report.INTENTIONAL, ("neovim", "tamasfe.even-better-toml"), "no TOML work in Neovim"
     )
@@ -128,19 +146,23 @@ def test_intentional_gap_is_reported_but_not_counted(tmp_path, editors, capsys, 
     assert "intentional: neovim tamasfe.even-better-toml: no TOML work in Neovim" in out
 
 
-def test_reads_json_with_comments_and_trailing_commas(tmp_path, editors, capsys):
+def test_reads_json_with_comments_and_trailing_commas(
+    tmp_path: Path, editors: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
     body = '{\n  // base set\n  "recommendations": [\n    "ms-python.python", /* lang */\n  ],\n}\n'
     code, _ = run(capsys, [*editors, str(extensions_json(tmp_path, body))])
     assert code == 0
 
 
-def test_directory_without_extensions_json(tmp_path, editors, capsys):
+def test_directory_without_extensions_json(
+    tmp_path: Path, editors: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
     code, out = run(capsys, [*editors, str(tmp_path)])
     assert code == 0
     assert "no extensions.json here" in out
 
 
-def test_every_rule_pattern_compiles():
+def test_every_rule_pattern_compiles() -> None:
     import re
 
     for rules in report.RULES.values():

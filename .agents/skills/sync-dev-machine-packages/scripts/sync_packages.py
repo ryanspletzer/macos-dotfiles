@@ -28,6 +28,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 VARS_RELPATH = Path("examples") / "macOS_vars.yaml"
 
@@ -36,13 +37,13 @@ COMMENTED_ITEM_RE = re.compile(r"^  # - (.+?)(?:\s+#.*)?$")
 INDENTED_COMMENT_RE = re.compile(r"^  #")
 
 
-def run(cmd, **kwargs):
+def run(cmd: list[str], **kwargs: Any) -> str:
     """Run a command, return stdout, raise on failure."""
     result = subprocess.run(cmd, capture_output=True, text=True, check=True, **kwargs)
     return result.stdout
 
 
-def try_run(cmd, **kwargs):
+def try_run(cmd: list[str], **kwargs: Any) -> str | None:
     """Run a command, return stdout or None if the tool fails/is missing."""
     if shutil.which(cmd[0]) is None:
         return None
@@ -56,13 +57,13 @@ def try_run(cmd, **kwargs):
 # Each returns a list of installed names, or None if the tool is unavailable.
 
 
-def brew_info():
+def brew_info() -> dict[str, Any] | None:
     """Single brew call shared by the cask and formula collectors."""
     out = try_run(["brew", "info", "--json=v2", "--installed"])
     return json.loads(out) if out else None
 
 
-def collect_taps():
+def collect_taps() -> list[str] | None:
     out = try_run(["brew", "tap"])
     if out is None:
         return None
@@ -73,13 +74,13 @@ def collect_taps():
     ]
 
 
-def collect_casks(info):
+def collect_casks(info: dict[str, Any] | None) -> list[str] | None:
     if info is None:
         return None
     return [c["token"] for c in info.get("casks", [])]
 
 
-def collect_formulae(info):
+def collect_formulae(info: dict[str, Any] | None) -> list[str] | None:
     if info is None:
         return None
     formulae = info.get("formulae", [])
@@ -99,7 +100,7 @@ def collect_formulae(info):
     return names
 
 
-def collect_pwsh_modules():
+def collect_pwsh_modules() -> list[str] | None:
     out = try_run(
         [
             "pwsh",
@@ -114,7 +115,7 @@ def collect_pwsh_modules():
     return [line.strip() for line in out.splitlines() if line.strip()]
 
 
-def collect_uv_tools():
+def collect_uv_tools() -> list[str] | None:
     out = try_run(["uv", "tool", "list"])
     if out is None:
         return None
@@ -126,7 +127,7 @@ def collect_uv_tools():
     return names
 
 
-def collect_bun_globals():
+def collect_bun_globals() -> list[str] | None:
     out = try_run(["bun", "pm", "ls", "-g"])
     if out is None:
         return None
@@ -138,7 +139,7 @@ def collect_bun_globals():
     return names
 
 
-def collect_dotnet_tools():
+def collect_dotnet_tools() -> list[str] | None:
     out = try_run(["dotnet", "tool", "list", "--global"])
     if out is None:
         return None
@@ -150,11 +151,11 @@ def collect_dotnet_tools():
 # --- YAML editing (line-based, comment-preserving) --------------------------
 
 
-def formula_basename(name):
+def formula_basename(name: str) -> str:
     return name.rsplit("/", 1)[-1].lower()
 
 
-def section_bounds(lines, section):
+def section_bounds(lines: list[str], section: str) -> tuple[int, int]:
     """Return (header_idx, end_idx) for a top-level list section."""
     header_idx = None
     for i, line in enumerate(lines):
@@ -172,7 +173,7 @@ def section_bounds(lines, section):
     return header_idx, end
 
 
-def existing_values(lines, header_idx, end):
+def existing_values(lines: list[str], header_idx: int, end: int) -> tuple[list[str], list[str]]:
     """Active and commented-out item values within a section."""
     active, excluded = [], []
     for line in lines[header_idx + 1 : end]:
@@ -186,13 +187,13 @@ def existing_values(lines, header_idx, end):
     return active, excluded
 
 
-def format_item(value):
+def format_item(value: str) -> str:
     if value.startswith(("@", "*", "&", "!")):
         return f"  - '{value}'"
     return f"  - {value}"
 
 
-def insert_items(lines, section, new_values):
+def insert_items(lines: list[str], section: str, new_values: list[str]) -> None:
     """Insert values alphabetically among a section's items, in place."""
     for value in sorted(new_values, key=str.lower):
         header_idx, end = section_bounds(lines, section)
@@ -217,7 +218,7 @@ def insert_items(lines, section, new_values):
         lines.insert(insert_at, format_item(value))
 
 
-def compute_additions(vars_path):
+def compute_additions(vars_path: Path) -> tuple[dict[str, list[str]], list[str]]:
     """Map of section -> sorted new values, plus notes about skipped tools."""
     lines = vars_path.read_text().splitlines()
     info = brew_info()
@@ -254,11 +255,13 @@ def compute_additions(vars_path):
 # --- Git / PR ---------------------------------------------------------------
 
 
-def git(repo, *args):
+def git(repo: Path, *args: str) -> str:
     return run(["git", "-C", str(repo), *args]).strip()
 
 
-def make_pr(repo, vars_path, additions, skipped):
+def make_pr(
+    repo: Path, vars_path: Path, additions: dict[str, list[str]], skipped: list[str]
+) -> str | None:
     rel = str(VARS_RELPATH)
     if git(repo, "status", "--porcelain", "--", rel):
         sys.exit(f"error: {rel} has uncommitted changes in {repo}; resolve first")
@@ -328,7 +331,7 @@ def make_pr(repo, vars_path, additions, skipped):
         git(repo, "switch", prev_branch)
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--dry-run",

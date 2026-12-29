@@ -27,7 +27,7 @@ BASH_FILES = [".bashrc", ".bash_profile", ".profile"]
 ZSH_FILES = [".zshrc", ".zshenv", ".zprofile"]
 
 
-def tracked(pattern):
+def tracked(pattern: str) -> list[str]:
     proc = subprocess.run(
         ["git", "-C", str(REPO), "ls-files", "--", pattern],
         capture_output=True,
@@ -41,7 +41,7 @@ FISH_FILES = tracked("*.fish")
 SH_SCRIPTS = tracked("*.sh")
 
 
-def run(cmd, timeout=60):
+def run(cmd: list[str], timeout: int = 60) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         cmd,
         cwd=REPO,
@@ -53,25 +53,25 @@ def run(cmd, timeout=60):
 
 
 @pytest.mark.parametrize("path", BASH_FILES + SH_SCRIPTS)
-def test_bash_dialect_syntax(path):
+def test_bash_dialect_syntax(path: str) -> None:
     proc = run(["bash", "-n", path])
     assert proc.returncode == 0, proc.stderr
 
 
 @pytest.mark.parametrize("path", ZSH_FILES)
-def test_zsh_syntax(path):
+def test_zsh_syntax(path: str) -> None:
     proc = run(["zsh", "-n", path])
     assert proc.returncode == 0, proc.stderr
 
 
 @pytest.mark.parametrize("path", FISH_FILES)
-def test_fish_syntax(path):
+def test_fish_syntax(path: str) -> None:
     proc = run(["fish", "--no-execute", path])
     assert proc.returncode == 0, proc.stderr
 
 
 @pytest.mark.parametrize("path", BASH_FILES)
-def test_shellcheck_dotfiles(path):
+def test_shellcheck_dotfiles(path: str) -> None:
     if shutil.which("shellcheck") is None:
         pytest.skip("shellcheck not installed")
     proc = run(["shellcheck", "--shell=bash", path])
@@ -79,7 +79,7 @@ def test_shellcheck_dotfiles(path):
 
 
 @pytest.mark.parametrize("path", SH_SCRIPTS)
-def test_shellcheck_scripts(path):
+def test_shellcheck_scripts(path: str) -> None:
     if shutil.which("shellcheck") is None:
         pytest.skip("shellcheck not installed")
     proc = run(["shellcheck", path])  # dialect from each script's shebang
@@ -112,7 +112,7 @@ STARTUP_COMMANDS = [
     os.environ.get("CI") == "true",
     reason="startup sources ~ profiles, which target this machine's toolchain",
 )
-def test_interactive_startup(shell, cmd):
+def test_interactive_startup(shell: str, cmd: list[str]) -> None:
     if shutil.which(cmd[0]) is None:
         pytest.skip(f"{cmd[0]} not installed")
     proc = run(cmd)

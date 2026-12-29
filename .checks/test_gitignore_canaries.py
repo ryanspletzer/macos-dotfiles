@@ -29,7 +29,7 @@ import pytest
 REPO = Path(__file__).resolve().parent.parent
 
 
-def git(*args):
+def git(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         ["git", "-C", str(REPO), *args],
         capture_output=True,
@@ -134,7 +134,7 @@ MUST_STAY_TRACKED = [
 
 
 @pytest.mark.parametrize("path", MUST_STAY_IGNORED)
-def test_sensitive_path_is_ignored(path):
+def test_sensitive_path_is_ignored(path: str) -> None:
     proc = git("check-ignore", "--no-index", "-q", "--", path)
     assert proc.returncode == 0, (
         f"{path} does not match any ignore rule — a file there would be trackable"
@@ -142,7 +142,7 @@ def test_sensitive_path_is_ignored(path):
 
 
 @pytest.mark.parametrize("path", MUST_STAY_TRACKED)
-def test_config_stays_unignored(path):
+def test_config_stays_unignored(path: str) -> None:
     proc = git("check-ignore", "--no-index", "-q", "--", path)
     assert proc.returncode == 1, (
         f"{path} matches an ignore rule — a fresh copy would be dropped from the repo"
@@ -150,7 +150,7 @@ def test_config_stays_unignored(path):
 
 
 @pytest.mark.parametrize("path", MUST_STAY_TRACKED)
-def test_config_is_tracked(path):
+def test_config_is_tracked(path: str) -> None:
     proc = git("ls-files", "--error-unmatch", "--", path)
     assert proc.returncode == 0, f"{path} is not tracked"
 
@@ -162,7 +162,7 @@ SUSPICIOUS_NAME = re.compile(
 )
 
 
-def test_no_suspicious_tracked_filenames():
+def test_no_suspicious_tracked_filenames() -> None:
     tracked = git("ls-files").stdout.splitlines()
     flagged = [f for f in tracked if SUSPICIOUS_NAME.search(f)]
     assert flagged == [], f"suspiciously named tracked files: {flagged}"

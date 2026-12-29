@@ -43,7 +43,7 @@ PER_SKILL_LINK_DIRS = [".claude/skills", ".codex/skills"]
 WHOLE_DIR_LINKS = [".cursor/skills", ".gemini/config/skills"]
 
 
-def shared_skills():
+def shared_skills() -> list[str]:
     return sorted(p.name for p in (REPO / SHARED_SKILLS).iterdir() if p.is_dir())
 
 
@@ -53,7 +53,7 @@ def shared_skills():
 HOOK_REF = re.compile(r"(?:~|\.\.)/(\.agents/hooks/[\w./-]+\.py)")
 
 
-def tracked(pattern):
+def tracked(pattern: str) -> list[str]:
     proc = subprocess.run(
         ["git", "-C", str(REPO), "ls-files", "--", pattern],
         capture_output=True,
@@ -63,19 +63,19 @@ def tracked(pattern):
     return proc.stdout.splitlines()
 
 
-def hook_refs(config):
+def hook_refs(config: str) -> set[str]:
     return set(HOOK_REF.findall((REPO / config).read_text()))
 
 
 @pytest.mark.parametrize("config", HOOK_CONFIGS)
-def test_referenced_hook_scripts_exist(config):
+def test_referenced_hook_scripts_exist(config: str) -> None:
     refs = hook_refs(config)
     assert refs, f"no ~/.agents/hooks references found in {config}"
     missing = sorted(ref for ref in refs if not (REPO / ref).is_file())
     assert missing == [], f"{config} references missing scripts: {missing}"
 
 
-def test_claude_and_codex_wire_the_same_hooks():
+def test_claude_and_codex_wire_the_same_hooks() -> None:
     claude = {r for r in hook_refs(".claude/settings.json") if "/adapters/" not in r}
     codex = {r for r in hook_refs(".codex/hooks.json") if "/adapters/" not in r}
     assert claude == codex, (
@@ -84,13 +84,13 @@ def test_claude_and_codex_wire_the_same_hooks():
 
 
 @pytest.mark.parametrize("skill", shared_skills())
-def test_shared_skill_has_skill_md(skill):
+def test_shared_skill_has_skill_md(skill: str) -> None:
     assert (REPO / SHARED_SKILLS / skill / "SKILL.md").is_file()
 
 
 @pytest.mark.parametrize("link_dir", PER_SKILL_LINK_DIRS)
 @pytest.mark.parametrize("skill", shared_skills())
-def test_skill_symlink_resolves_to_canonical(link_dir, skill):
+def test_skill_symlink_resolves_to_canonical(link_dir: str, skill: str) -> None:
     path = REPO / link_dir / skill
     assert path.is_symlink(), f"{link_dir}/{skill} is not a symlink"
     assert path.resolve() == (REPO / SHARED_SKILLS / skill).resolve()
@@ -98,14 +98,14 @@ def test_skill_symlink_resolves_to_canonical(link_dir, skill):
 
 
 @pytest.mark.parametrize("link", WHOLE_DIR_LINKS)
-def test_skills_dir_symlink_resolves_to_shared_tree(link):
+def test_skills_dir_symlink_resolves_to_shared_tree(link: str) -> None:
     path = REPO / link
     assert path.is_symlink(), f"{link} is not a symlink"
     assert path.resolve() == (REPO / SHARED_SKILLS).resolve()
     assert sorted(p.name for p in path.iterdir() if p.is_dir()) == shared_skills()
 
 
-def test_at_references_resolve():
+def test_at_references_resolve() -> None:
     # ~ is this repo's root, so resolve against REPO rather than the
     # running user's home -- in CI the checkout is not the home dir
     broken = []
@@ -125,7 +125,7 @@ INSTRUCTION_SYMLINKS = [
 
 
 @pytest.mark.parametrize("link", INSTRUCTION_SYMLINKS)
-def test_instruction_symlink_resolves_to_global_core(link):
+def test_instruction_symlink_resolves_to_global_core(link: str) -> None:
     path = REPO / link
     assert path.is_symlink(), f"{link} is not a symlink"
     assert path.resolve() == (REPO / ".agents/AGENTS.md").resolve()
@@ -135,7 +135,7 @@ def test_instruction_symlink_resolves_to_global_core(link):
     "name",
     ["CLAUDE.md", "CLAUDE.local.md", "git/CLAUDE.md", "git/CLAUDE.local.md"],
 )
-def test_no_root_claude_md(name):
+def test_no_root_claude_md(name: str) -> None:
     # Claude Code reads AGENTS.md only when no CLAUDE.md variant exists in
     # the working directory or above it; one at the ~ or ~/git level would
     # silently disable native AGENTS.md loading for every session beneath

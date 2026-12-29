@@ -14,7 +14,7 @@ import pytest
 REPO = Path(__file__).resolve().parent.parent
 
 
-def test_markdownlint_clean():
+def test_markdownlint_clean() -> None:
     if shutil.which("markdownlint-cli2") is None:
         pytest.skip("markdownlint-cli2 not installed")
     files = subprocess.run(

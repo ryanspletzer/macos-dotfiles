@@ -3,6 +3,8 @@
 Exit 2 + a stderr hint blocks the tool call; exit 0 lets it through.
 """
 
+from pathlib import Path
+
 import pytest
 from _harness import bash, run_hook
 
@@ -84,21 +86,21 @@ HOOKS = sorted({hook for hook, *_ in BLOCKED})
 
 
 @pytest.mark.parametrize("hook,command,hint", BLOCKED)
-def test_blocks_with_hint(hook, command, hint):
+def test_blocks_with_hint(hook: str, command: str, hint: str) -> None:
     proc = run_hook(hook, bash(command))
     assert proc.returncode == 2
     assert hint in proc.stderr
 
 
 @pytest.mark.parametrize("hook,command", ALLOWED)
-def test_allows(hook, command):
+def test_allows(hook: str, command: str) -> None:
     proc = run_hook(hook, bash(command))
     assert proc.returncode == 0
     assert proc.stderr == ""
 
 
 @pytest.mark.parametrize("hook", HOOKS)
-def test_ignores_non_bash_tools(hook):
+def test_ignores_non_bash_tools(hook: str) -> None:
     payload = {"tool_name": "Read", "tool_input": {"file_path": "/x"}}
     proc = run_hook(hook, payload)
     assert proc.returncode == 0
@@ -111,7 +113,7 @@ PROJECT_GATED = [
 ]
 
 
-def _project(tmp_path, text):
+def _project(tmp_path: Path, text: str) -> Path:
     (tmp_path / "pyproject.toml").write_text(text)
     sub = tmp_path / "pkg" / "src"
     sub.mkdir(parents=True)
@@ -120,7 +122,7 @@ def _project(tmp_path, text):
 
 @pytest.mark.parametrize("command", PROJECT_GATED)
 @pytest.mark.parametrize("nested", [False, True])
-def test_cooldown_allows_when_project_sets_it(tmp_path, command, nested):
+def test_cooldown_allows_when_project_sets_it(tmp_path: Path, command: str, nested: bool) -> None:
     sub = _project(tmp_path, '[tool.uv]\nexclude-newer = "3 days"\n')
     proc = run_hook("check-uv-cooldown.py", bash(command, sub if nested else tmp_path))
     assert proc.returncode == 0
@@ -128,14 +130,14 @@ def test_cooldown_allows_when_project_sets_it(tmp_path, command, nested):
 
 
 @pytest.mark.parametrize("command", PROJECT_GATED)
-def test_cooldown_blocks_when_project_lacks_it(tmp_path, command):
+def test_cooldown_blocks_when_project_lacks_it(tmp_path: Path, command: str) -> None:
     sub = _project(tmp_path, '[project]\nname = "x"\n')
     proc = run_hook("check-uv-cooldown.py", bash(command, sub))
     assert proc.returncode == 2
     assert '--exclude-newer "3 days"' in proc.stderr
 
 
-def test_cooldown_no_project_blocks_even_with_project_config(tmp_path):
+def test_cooldown_no_project_blocks_even_with_project_config(tmp_path: Path) -> None:
     _project(tmp_path, '[tool.uv]\nexclude-newer = "3 days"\n')
     proc = run_hook(
         "check-uv-cooldown.py",
@@ -144,7 +146,7 @@ def test_cooldown_no_project_blocks_even_with_project_config(tmp_path):
     assert proc.returncode == 2
 
 
-def test_cooldown_always_gated_ignores_project_config(tmp_path):
+def test_cooldown_always_gated_ignores_project_config(tmp_path: Path) -> None:
     _project(tmp_path, '[tool.uv]\nexclude-newer = "3 days"\n')
     proc = run_hook("check-uv-cooldown.py", bash("uvx ruff", tmp_path))
     assert proc.returncode == 2
