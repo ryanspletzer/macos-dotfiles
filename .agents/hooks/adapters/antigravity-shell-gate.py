@@ -2,15 +2,13 @@
 """Antigravity CLI PreToolUse adapter for the shared enforcement hooks.
 
 Bridges Antigravity's hook dialect to the Claude/Codex-schema scripts in
-~/.agents/hooks/: runs the four uv/pip blockers and approve-variants
-against the incoming shell command.
+~/.agents/hooks/: runs the uv/pip blockers against the incoming shell command.
 
 Stdin (Antigravity PreToolUse):
     {"toolCall": {"name": "run_command",
                   "args": {"CommandLine": "...", "Cwd": "..."}}, ...}
 Stdout: {"decision": "deny", "reason": "..."} when a blocker fires,
-        {"decision": "allow", "reason": "..."} when approve-variants
-        approves, {} to defer to Antigravity's normal permission flow.
+        {} to defer to Antigravity's normal permission flow.
 
 Registered in ~/.gemini/config/hooks.json (hooks run from the directory
 containing hooks.json, i.e. ~/.gemini/config/):
@@ -85,17 +83,5 @@ for name in BLOCKERS:
             pass
         print(json.dumps({"decision": "deny", "reason": msg}))
         sys.exit(0)
-
-proc = run_hook("approve-variants.py")
-if proc.returncode == 0 and proc.stdout.strip():
-    try:
-        out = json.loads(proc.stdout)
-        hso = out.get("hookSpecificOutput", {})
-        if hso.get("permissionDecision") == "allow":
-            reason = hso.get("permissionDecisionReason", "auto-approved safe command")
-            print(json.dumps({"decision": "allow", "reason": reason}))
-            sys.exit(0)
-    except Exception:
-        pass
 
 print("{}")

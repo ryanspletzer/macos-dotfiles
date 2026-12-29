@@ -36,18 +36,14 @@ DENIED = [
     ("python -m venv .venv", "uv venv"),
     ("timeout 30 pytest -x", "uv run pytest"),
     ("uvx ruff check .", "--exclude-newer"),
-    # a blocker fires on the chain even though approve-variants would
-    # also reject it; deny wins over defer
+    # a blocker fires on any segment of a chain
     ("pip install requests && git status", "uv pip install"),
 ]
 
-ALLOWED = [
+DEFERRED = [
     "git status",
     "ls -la && pwd",
     "command -v shellcheck",
-]
-
-DEFERRED = [
     "rm -rf /tmp/x",
     "sudo ls",
     "echo $(whoami)",
@@ -60,13 +56,6 @@ def test_gate_denies_blocked_commands(command: str, hint: str) -> None:
     assert out["permission"] == "deny"
     assert hint in out["user_message"]
     assert hint in out["agent_message"]
-
-
-@pytest.mark.parametrize("command", ALLOWED)
-def test_gate_allows_safe_commands(command: str) -> None:
-    out = output(run_hook(GATE, {"command": command}, env=MUTED))
-    assert out["permission"] == "allow"
-    assert out["agent_message"]
 
 
 @pytest.mark.parametrize("command", DEFERRED)

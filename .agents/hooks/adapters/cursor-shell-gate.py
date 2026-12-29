@@ -2,12 +2,10 @@
 """Cursor CLI beforeShellExecution adapter for the shared enforcement hooks.
 
 Bridges Cursor's hook dialect to the Claude/Codex-schema scripts in
-~/.agents/hooks/: runs the four uv/pip blockers and approve-variants
-against the incoming shell command.
+~/.agents/hooks/: runs the uv/pip blockers against the incoming shell command.
 
 Stdin (Cursor beforeShellExecution): {"command": "...", ...}
 Stdout: {"permission": "deny", ...} when a blocker fires,
-        {"permission": "allow", ...} when approve-variants approves,
         {} to defer to Cursor's normal permission flow.
 
 Registered in ~/.cursor/hooks.json (user hooks run from ~/.cursor/):
@@ -76,17 +74,5 @@ for name in BLOCKERS:
             pass
         print(json.dumps({"permission": "deny", "user_message": msg, "agent_message": msg}))
         sys.exit(0)
-
-proc = run_hook("approve-variants.py")
-if proc.returncode == 0 and proc.stdout.strip():
-    try:
-        out = json.loads(proc.stdout)
-        hso = out.get("hookSpecificOutput", {})
-        if hso.get("permissionDecision") == "allow":
-            reason = hso.get("permissionDecisionReason", "auto-approved safe command")
-            print(json.dumps({"permission": "allow", "agent_message": reason}))
-            sys.exit(0)
-    except Exception:
-        pass
 
 print("{}")
