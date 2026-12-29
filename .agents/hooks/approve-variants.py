@@ -2,8 +2,9 @@
 """
 PreToolUse Hook: Compositional Bash Command Approval
 
-Shared across agent CLIs: consumed natively by Claude Code and Codex CLI
-(identical hook schema), and via adapters/cursor-shell-gate.py for Cursor.
+Consumed via adapters/cursor-shell-gate.py for Cursor and
+adapters/antigravity-shell-gate.py for Antigravity. Not wired in Claude Code,
+where an allow from this hook would skip auto mode's review, or in Codex.
 
 PROBLEM
 -------

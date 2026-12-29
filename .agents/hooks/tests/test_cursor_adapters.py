@@ -18,7 +18,6 @@ import pytest
 from _harness import run_hook
 
 GATE = "adapters/cursor-shell-gate.py"
-FILTER = "adapters/cursor-filter-tests.py"
 CONTEXT = "adapters/cursor-session-context.py"
 
 MUTED = {"PATH": ""}
@@ -82,41 +81,6 @@ def test_gate_defers_on_empty_command() -> None:
 
 def test_gate_defers_on_malformed_json() -> None:
     assert output(run_hook(GATE, "not json", env=MUTED)) == {}
-
-
-# --- cursor-filter-tests: preToolUse (Shell) --------------------------------
-
-
-def test_filter_rewrites_simple_test_run() -> None:
-    payload = {
-        "tool_name": "Shell",
-        "tool_input": {"command": "uv run pytest -q", "cwd": "/tmp"},  # noqa: S108 - literal cwd value in a test payload
-    }
-    out = output(run_hook(FILTER, payload))
-    assert out["permission"] == "allow"
-    new_cmd = out["updated_input"]["command"]
-    assert "( uv run pytest -q )" in new_cmd
-    assert "exit $__rc" in new_cmd
-    # other tool_input keys survive the rewrite
-    assert out["updated_input"]["cwd"] == "/tmp"  # noqa: S108 - literal cwd value in a test payload
-
-
-@pytest.mark.parametrize(
-    "payload",
-    [
-        {"tool_name": "Shell", "tool_input": {"command": "ls -la"}},
-        {"tool_name": "Shell", "tool_input": {"command": "uv run pytest && echo done"}},
-        {"tool_name": "Bash", "tool_input": {"command": "uv run pytest -q"}},
-        {"tool_name": "Shell", "tool_input": {}},
-    ],
-    ids=["non-test-command", "chained", "wrong-tool-name", "no-command"],
-)
-def test_filter_passes_through(payload: dict[str, object]) -> None:
-    assert output(run_hook(FILTER, payload)) == {}
-
-
-def test_filter_passes_through_on_malformed_json() -> None:
-    assert output(run_hook(FILTER, "not json")) == {}
 
 
 # --- cursor-session-context: sessionStart -----------------------------------
