@@ -16,8 +16,8 @@
      alone. The global core is a pointer to the house-rules skill plus three
      always-on hard limits; it tells the agent to load the skill before
      writing or editing anything, brand-new files included.
-     PreToolUse hooks in ~/.agents/hooks/ (wired via settings.json)
-     enforce the Python packaging rules. -->
+     PreToolUse hooks enforce the Python packaging rules. Claude Code
+     loads them from the house-baseline plugin; settings.json wires none. -->
 
 ## Model delegation
 
