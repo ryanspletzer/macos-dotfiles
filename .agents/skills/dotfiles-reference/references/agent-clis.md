@@ -18,7 +18,12 @@ and Google Antigravity CLI (`agy`).
   no `CLAUDE.md` exists at `~` or `~/git` (guarded by tests),
   so every repo's own `AGENTS.md` loads natively
 - `.agents/hooks/` - shared PreToolUse enforcement scripts
-  (Claude/Codex hook schema; identical payloads):
+  (Claude/Codex hook schema; identical payloads).
+  The five `check-*.py` scripts and `_utils.py` are byte-for-byte copies of
+  `plugins/house-baseline/hooks/` in `agent-plugins`, the source of truth
+  (guarded by a test where the plugin is installed):
+  change a hook there, then copy it here.
+  Claude Code loads them from the plugin; Codex, Cursor, and Antigravity run these copies:
   - `_utils.py` - Shared utility module with `strip_quoted_content()`;
     strips heredocs, quoted strings, and comments so enforcement hooks
     only match actual command tokens (not keywords in commit messages,
@@ -69,7 +74,7 @@ and Google Antigravity CLI (`agy`).
 
 | Tool | Instructions | Hooks | Sounds |
 | ---- | ------------ | ----- | ------ |
-| Claude Code | `.claude/CLAUDE.md` imports `@~/.agents/AGENTS.md` | `settings.json` → `.agents/hooks/` | Morse / Ping |
+| Claude Code | `.claude/CLAUDE.md` imports `@~/.agents/AGENTS.md` | `house-baseline` plugin | Morse / Ping |
 | Codex CLI | `.codex/AGENTS.md` → `~/.agents/AGENTS.md` | `.codex/hooks.json` → `.agents/hooks/` | Glass / Tink |
 | Cursor CLI | sessionStart hook injects global core (see note) | `.cursor/hooks.json` → adapters | Submarine / Pop |
 | Copilot CLI | `copilot-instructions.md` → `~/.agents/AGENTS.md` | none (instruction-only) | n/a |
