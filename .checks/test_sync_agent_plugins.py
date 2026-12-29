@@ -307,6 +307,104 @@ def test_blocked_when_the_catalog_is_missing_or_lists_no_directory(
     assert result["results"] == []
 
 
+# --- The shared enforcement hooks ------------------------------------------------
+
+
+@pytest.fixture
+def hooked(source: Path) -> Path:
+    """The marketplace, with plugin alpha shipping two hook scripts and a config."""
+    hooks = source / "plugins/alpha/hooks"
+    hooks.mkdir()
+    (hooks / "_utils.py").write_text("UTILS = 1\n")
+    (hooks / "check-x.py").write_text("CHECK = 1\n")
+    (hooks / "claude-code.json").write_text("{}")
+    return source
+
+
+def place_hooks(home: Path, source: Path) -> Path:
+    """Copy alpha's hook scripts where the other CLIs run them from; return the directory."""
+    target = home / ".agents/hooks"
+    target.mkdir(parents=True, exist_ok=True)
+    for path in (source / "plugins/alpha/hooks").glob("*.py"):
+        shutil.copyfile(path, target / path.name)
+    return target
+
+
+def test_hooks_in_sync(sp: ModuleType, cli: CliState, home: Path, hooked: Path) -> None:
+    place_all(home, hooked, ALL)
+    place_hooks(home, hooked)
+    result = go(sp, home, hooked, "--apply")
+    assert result["outcome"] == "IN_SYNC"
+    # only a plugin that ships hook scripts gets a line
+    assert set(by(result, "hooks")) == {"alpha"}
+    assert by(result, "hooks")["alpha"]["outcome"] == "IN_SYNC"
+
+
+def test_hooks_dry_run_plans_the_copy_and_changes_nothing(
+    sp: ModuleType, cli: CliState, home: Path, hooked: Path
+) -> None:
+    result = go(sp, home, hooked, "--tool", "hooks")
+    assert result["outcome"] == "WOULD_CHANGE"
+    row = by(result, "hooks")["alpha"]
+    assert row["outcome"] == "WOULD_INSTALL"
+    assert row["note"] == "would copy: _utils.py, check-x.py to ~/.agents/hooks"
+    assert not (home / ".agents/hooks").exists()
+    assert [r["tool"] for r in result["results"]] == ["hooks"]
+
+
+def test_hooks_apply_installs_only_the_scripts(
+    sp: ModuleType, cli: CliState, home: Path, hooked: Path
+) -> None:
+    result = go(sp, home, hooked, "--tool", "hooks", "--apply")
+    assert result["outcome"] == "CHANGED"
+    assert by(result, "hooks")["alpha"]["outcome"] == "INSTALLED"
+    target = home / ".agents/hooks"
+    assert sorted(path.name for path in target.iterdir()) == ["_utils.py", "check-x.py"]
+    assert (target / "check-x.py").read_text() == "CHECK = 1\n"
+    assert cli["calls"] == []
+
+
+def test_hooks_apply_refreshes_stale_removes_dropped_and_keeps_subdirectories(
+    sp: ModuleType, cli: CliState, home: Path, hooked: Path
+) -> None:
+    target = place_hooks(home, hooked)
+    (target / "check-x.py").write_text("OLD = 1\n")
+    (target / "check-dropped.py").write_text("GONE = 1\n")
+    (target / "adapters").mkdir()
+    (target / "adapters/gate.py").write_text("OURS = 1\n")
+
+    plan = by(go(sp, home, hooked, "--tool", "hooks"), "hooks")["alpha"]
+    assert plan["outcome"] == "WOULD_REFRESH"
+    assert plan["note"].endswith("; would remove: check-dropped.py")
+    assert (target / "check-dropped.py").exists()
+
+    result = go(sp, home, hooked, "--tool", "hooks", "--apply")
+    assert by(result, "hooks")["alpha"]["outcome"] == "REFRESHED"
+    assert (target / "check-x.py").read_text() == "CHECK = 1\n"
+    assert not (target / "check-dropped.py").exists()
+    assert (target / "adapters/gate.py").read_text() == "OURS = 1\n"
+    assert go(sp, home, hooked, "--tool", "hooks")["outcome"] == "IN_SYNC"
+
+
+def test_hooks_copy_failure_is_reported(
+    sp: ModuleType, cli: CliState, home: Path, hooked: Path
+) -> None:
+    (home / ".agents").mkdir()
+    (home / ".agents/hooks").write_text("a file where the directory belongs")
+    result = go(sp, home, hooked, "--tool", "hooks", "--apply")
+    assert result["outcome"] == "FAILED"
+    assert by(result, "hooks")["alpha"]["note"].startswith("still MISSING: ")
+
+
+def test_limiting_to_a_cli_leaves_the_hooks_alone(
+    sp: ModuleType, cli: CliState, home: Path, hooked: Path
+) -> None:
+    place_all(home, hooked, ("claude",))
+    result = go(sp, home, hooked, "--tool", "claude", "--apply")
+    assert by(result, "hooks") == {}
+    assert not (home / ".agents/hooks").exists()
+
+
 def test_outcome_precedence_and_exit_codes(sp: ModuleType) -> None:
     def rows(*outcomes: str) -> list[dict[str, str]]:
         return [{"outcome": outcome} for outcome in outcomes]

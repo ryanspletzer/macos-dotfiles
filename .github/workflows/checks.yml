@@ -62,6 +62,14 @@ jobs:
       - name: Lint Python
         run: make lint
 
+      # The enforcement hooks are not tracked: the sync-agent-plugins skill
+      # copies them from the agent-plugins marketplace, and the adapter and
+      # wiring tests need them in place.
+      - name: Fetch the enforcement hooks
+        run: >-
+          uv run --script .agents/skills/sync-agent-plugins/scripts/sync_agent_plugins.py
+          --tool hooks --home . --apply
+
       - name: Run test suites
         run: make test
 

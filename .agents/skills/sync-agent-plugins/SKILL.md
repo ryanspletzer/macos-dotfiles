@@ -3,8 +3,9 @@ name: sync-agent-plugins
 description: >-
   Install and refresh the house plugins from the ryanspletzer/agent-plugins marketplace
   in every installed agent CLI (Claude Code, Copilot CLI, Codex, Cursor, Antigravity).
-  Use when asked to sync, update, or refresh the agent plugins across the CLIs,
-  or after a plugin change merges.
+  Also copies the plugins' enforcement hooks to `~/.agents/hooks` for the CLIs that load none from a plugin.
+  Use when asked to sync, update, or refresh the agent plugins or enforcement hooks across the CLIs,
+  after a plugin change merges, or when setting up a new machine.
 ---
 
 # Sync Agent Plugins
@@ -50,11 +51,23 @@ A CLI that is not on `PATH` is `SKIPPED`.
 | Cursor | newest commit in `~/.cursor/plugins/marketplaces` | `marketplace remove`, then `marketplace add` |
 | Antigravity | `~/.gemini/config/plugins/<plugin>` | `agy plugin install <repo-url>/tree/<ref>/plugins/<plugin>` |
 
+## Enforcement hooks
+
+Codex, Cursor, and Antigravity do not load a plugin's hooks;
+their hook configs run the scripts in `~/.agents/hooks`.
+Those scripts are not tracked in the home repo.
+The same run copies the Python files directly in each plugin's `hooks/` directory there,
+and reports them under the tool name `hooks`.
+A script there that no plugin ships any more is removed;
+the `adapters/` and `tests/` subdirectories belong to the home repo and are left alone.
+On a new machine the directory has no hook scripts until this skill has run with `--apply`.
+
 ## Options
 
 Run the script with `--help` to see every option.
 
-- `--tool NAME`: limit to one CLI (`claude`, `copilot`, `codex`, `cursor`, `antigravity`). Repeatable.
+- `--tool NAME`: limit to one CLI (`claude`, `copilot`, `codex`, `cursor`, `antigravity`)
+  or to the enforcement hooks (`hooks`). Repeatable.
 - `--ref NAME`: branch or tag to sync to. Defaults to `main`.
 - `--source PATH`: compare against a local checkout instead of cloning.
   The CLIs still fetch from GitHub, so an unpushed change shows as `FAILED` after `--apply`.
@@ -63,6 +76,7 @@ Run the script with `--help` to see every option.
 ## Limits
 
 - It installs and refreshes; it never uninstalls a plugin the marketplace dropped.
+  A dropped hook script is the exception: it is removed from `~/.agents/hooks`.
 - A new plugin installed in Claude Code or Copilot CLI adds an `enabledPlugins` entry to their tracked settings files;
   commit that, regenerate `.claude/plugin-manifest.json`, and update the plugin list in `dotfiles-reference`.
 - Cursor has no per-plugin command, so one stale plugin re-indexes the whole marketplace.

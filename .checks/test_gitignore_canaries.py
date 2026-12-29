@@ -86,6 +86,10 @@ MUST_STAY_IGNORED = [
     # Python bytecode anywhere, via the single unanchored __pycache__/ rule
     ".agents/skills/any-skill/scripts/__pycache__/x.cpython-314.pyc",
     ".agents/hooks/__pycache__/x.pyc",
+    # the enforcement hooks: copied from the house-baseline plugin by the
+    # sync-agent-plugins skill, so agent-plugins is their only source
+    ".agents/hooks/check-uv-cooldown.py",
+    ".agents/hooks/_utils.py",
     ".checks/__pycache__/x.pyc",
     # fisher-managed fish files: regenerated from fish_plugins, never tracked
     ".config/fish/functions/anything.fish",
@@ -108,7 +112,7 @@ MUST_STAY_TRACKED = [
     "AGENTS.md",
     ".agents/AGENTS.md",
     "git/AGENTS.md",
-    ".agents/hooks/check-uv-cooldown.py",
+    ".agents/hooks/adapters/cursor-shell-gate.py",
     ".agents/hooks/tests/_harness.py",
     ".agents/skills/dotfiles-reference/SKILL.md",
     ".agents/skills/sync-dev-machine-packages/SKILL.md",
