@@ -11,4 +11,3 @@ extend-exclude = [
 [default.extend-words]
 caf = "caf" # shell alias for start_caffeination
 ein = "ein" # Emacs IPython Notebook package
-scollbar = "scollbar" # misspelled in a comment kitty ships in its default config
