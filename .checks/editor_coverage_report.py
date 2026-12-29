@@ -197,10 +197,10 @@ RULES: dict[str, tuple[Rule, Rule, Rule]] = {
         config(r"\bruff\b", "ruff formatter or server"),
         builtin("ruff ships with Zed's Python support"),
     ),
-    "ms-python.mypy-type-checker": (
-        config(r"\bmypy\b", "a mypy linter"),
-        config(r"\bmypy\b", "a mypy checker"),
-        config(r"\bmypy\b", "a mypy language server"),
+    "astral-sh.ty": (
+        config(r'lazyvim_python_lsp\s*=\s*"ty"', "ty as the LazyVim Python server"),
+        config(r'\(python-ts-mode\s+"ty"\s+"server"\)', "ty as the eglot Python server"),
+        config(r'"language_servers"\s*:\s*\[\s*"ty"', "ty as the Python language server"),
     ),
     "ms-python.debugpy": (
         extra("dap.core"),

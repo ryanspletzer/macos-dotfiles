@@ -150,7 +150,9 @@
     "Python": {
       "tab_size": 4,
       "format_on_save": "on",
-      "use_on_type_format": true
+      "use_on_type_format": true,
+      // ty is the type checker and language server; it replaces basedpyright
+      "language_servers": ["ty", "ruff", "!basedpyright", "!pyright", "!pylsp"]
     },
     "CSS": {
       "format_on_save": "off",

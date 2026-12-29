@@ -29,7 +29,7 @@ ignore = [
     # arguments it builds itself; these two fire on each such call.
     "S603", # subprocess call without shell=True
     "S607", # starting a process with a partial executable path
-    # An explicit Any is still a hint; mypy decides where Any is too loose.
+    # An explicit Any is still a hint; ty decides where Any is too loose.
     "ANN401", # typing.Any in a signature
 ]
 
