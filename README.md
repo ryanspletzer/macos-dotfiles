@@ -1,5 +1,7 @@
 # macos-dotfiles
 
+[![Checks](https://github.com/ryanspletzer/macos-dotfiles/actions/workflows/checks.yml/badge.svg)](https://github.com/ryanspletzer/macos-dotfiles/actions/workflows/checks.yml)
+
 Source-controlled home folder (`~`) for macOS.
 The repository root is the home directory itself, so there is no separate checkout location.
 
