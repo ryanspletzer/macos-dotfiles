@@ -1,4 +1,4 @@
-# Shell and Prompt
+# Shells
 
 ## Shell Configurations
 
@@ -24,12 +24,3 @@ All shells share consistent aliases and functions:
 - `code` - launch VS Code with selective extensions
   (reads `.vscode/extensions.json`, disables non-recommended extensions;
   warns if a recommended extension is manually disabled in workspace storage)
-
-## Prompt Theme
-
-**Oh My Posh** with custom theme at `.oh-my-posh/themes/mytheme.yaml`:
-
-- Powerline-style segments
-- Shows: user, path, git status, language versions, Azure/AWS context
-- Right-aligned: shell name, execution time, clock
-- Color-coded git status (yellow for changes, purple for ahead/behind)

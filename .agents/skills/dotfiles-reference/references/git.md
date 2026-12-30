@@ -7,13 +7,6 @@
 | `.gitattributes` | LFS patterns, line ending rules |
 | `.gnupg/gpg.conf` | GPG preferences (`no-tty` for non-interactive signing) |
 
-Key settings:
-
-- GPG commit signing enabled (`signingKey = 787AEF0BAE232359`)
-- `push.autoSetupRemote = true` (auto-track remote branches)
-- Git Credential Manager for auth
-- Git LFS enabled
-
 ## Codex config.toml (untracked)
 
 `~/.codex/config.toml` mixes portable user settings
