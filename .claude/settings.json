@@ -64,7 +64,8 @@
     "house-baseline@ryanspletzer": true,
     "dep-hygiene@ryanspletzer": true,
     "bash-language-server@claude-code-lsps": true,
-    "typescript-language-server@claude-code-lsps": true
+    "typescript-language-server@claude-code-lsps": true,
+    "security-hygiene@ryanspletzer": true
   },
   "extraKnownMarketplaces": {
     "ryanspletzer": {
