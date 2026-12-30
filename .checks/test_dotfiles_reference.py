@@ -1,8 +1,8 @@
 """Drift tests for the dotfiles-reference skill.
 
 The skill's reference files list things that also live in config:
-hook scripts, enabled plugins, recommended extensions, PowerShell
-functions, tmux plugins. These tests assert each list matches the
+hook scripts, recommended extensions, PowerShell functions, tmux
+plugins. These tests assert each list matches the
 tracked source of truth, so a config change that skips the reference
 fails here. Only git-tracked files are read, so the tests also pass on
 a fresh clone in CI.
@@ -11,6 +11,8 @@ Not covered, and why:
 
 - LazyVim extras: they live in `lazyvim.json`, which is gitignored
 - shared shell aliases: not detectable reliably across four dialects
+- enabled Claude Code plugins: the reference points at `enabledPlugins`
+  in `.claude/settings.json` instead of copying the list
 """
 
 import json
@@ -58,18 +60,6 @@ def test_hook_inventory_matches_hooks_dir() -> None:
     on_disk |= {f"adapters/{p.name}" for p in (hooks / "adapters").glob("*.py")}
     assert named == on_disk, (
         f"undocumented: {sorted(on_disk - named)}; nonexistent: {sorted(named - on_disk)}"
-    )
-
-
-def test_enabled_plugins_match_settings() -> None:
-    settings = json.loads((REPO / ".claude/settings.json").read_text())
-    enabled = {key.split("@")[0] for key, on in settings["enabledPlugins"].items() if on}
-    listed = {
-        name.strip()
-        for name in bullet(ref_text("claude-code.md"), "Plugins enabled").lstrip(":").split(",")
-    }
-    assert listed == enabled, (
-        f"unlisted: {sorted(enabled - listed)}; stale: {sorted(listed - enabled)}"
     )
 
 
