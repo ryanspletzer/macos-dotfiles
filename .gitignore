@@ -118,6 +118,7 @@ __pycache__/
 /.local/bin/*
 !/.local/bin/cursor-dequarantine
 !/.markdownlint.yaml
+!/.pre-commit-config.yaml
 !/.oh-my-posh
 !/.tmux.conf
 !/.typos.toml
