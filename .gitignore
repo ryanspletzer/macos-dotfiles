@@ -17,8 +17,6 @@ __pycache__/
 !/.claude/cost-optimization.md
 !/.claude/rules
 !/.claude/.markdownlint.yaml
-!/.claude/plugin-manifest.json
-!/.claude/scripts
 !/.claude/keybindings.json
 !/.claude/settings.json
 !/.claude/skills

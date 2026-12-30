@@ -78,6 +78,6 @@ Run the script with `--help` to see every option.
 - It installs and refreshes; it never uninstalls a plugin the marketplace dropped.
   A dropped hook script is the exception: it is removed from `~/.agents/hooks`.
 - A new plugin installed in Claude Code or Copilot CLI adds an `enabledPlugins` entry to their tracked settings files;
-  commit that, regenerate `.claude/plugin-manifest.json`, and update the plugin list in `dotfiles-reference`.
+  commit that.
 - Cursor has no per-plugin command, so one stale plugin re-indexes the whole marketplace.
 - Codex and Antigravity may need a one-time interactive trust or sign-in on a new machine before their commands work.

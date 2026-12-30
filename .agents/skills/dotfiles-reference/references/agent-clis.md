@@ -19,25 +19,12 @@ and Google Antigravity CLI (`agy`).
   so every repo's own `AGENTS.md` loads natively
 - `.agents/hooks/` - shared PreToolUse enforcement scripts
   (Claude/Codex hook schema; identical payloads).
-  The five `check-*.py` scripts and `_utils.py` are not tracked here:
+  The `check-*.py` scripts and `_utils.py` are not tracked here:
   `plugins/house-baseline/hooks/` in `agent-plugins` is their only source,
   and the `sync-agent-plugins` skill copies them into this directory.
   Change a hook there, then run that skill; on a new machine, run it before the first session.
-  Claude Code loads them from the plugin; Codex, Cursor, and Antigravity run the copies:
-  - `_utils.py` - Shared utility module with `strip_quoted_content()`;
-    strips heredocs, quoted strings, and comments so enforcement hooks
-    only match actual command tokens (not keywords in commit messages,
-    echo strings, etc.)
-  - `check-uv-pytest.py` - Enforces `uv run pytest` instead of bare `pytest`
-  - `check-uv-venv.py` - Enforces `uv venv` instead of `python -m venv`
-    or `virtualenv`
-  - `check-pip-install.py` - Blocks bare `pip install`;
-    use `uv pip install`, `uv add`, or `uv tool install` instead
-  - `check-pipx.py` - Blocks `pipx`;
-    use `uvx` (for `pipx run`) or `uv tool install` (for `pipx install`)
-  - `check-uv-cooldown.py` - Blocks `uvx`, `uv tool install`/`run`/`upgrade`,
-    `uv run --with`, and `uv pip install` without `--exclude-newer "3 days"`
-    (the cool-down does not apply outside a project)
+  Claude Code loads them from the plugin; Codex, Cursor, and Antigravity run the copies.
+  The adapters are tracked here:
   - `adapters/cursor-shell-gate.py` -
     bridges the shared scripts to Cursor's hook dialect;
     it runs every `check-*.py` beside it, so a hook the plugin adds needs no edit here
@@ -59,11 +46,7 @@ and Google Antigravity CLI (`agy`).
   in every installed CLI (dry run first)
 - Skills that are not specific to this machine ship as plugins from the
   `ryanspletzer/agent-plugins` marketplace instead
-  (`pr-flow` with `open-pr` and `merge`,
-  `house-baseline` with `house-rules`, `repo-baseline`, and `code-baseline`,
-  `dep-hygiene` with the cool-down, pin, lock, and Dependabot skills,
-  `security-hygiene` with the code scanning alert check,
-  and `powershell-style`),
+  (that repo lists the plugins and their skills),
   so cloud sessions and the other CLIs can install them too.
   Claude Code and Copilot CLI enable them in their tracked settings;
   Codex (`codex plugin add`) and Antigravity (`agy plugin install <url>`)

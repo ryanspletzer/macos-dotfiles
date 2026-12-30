@@ -4,13 +4,9 @@
 
 `.tmux.conf`:
 
-- **Prefix**: `Ctrl+a` (rebound from `Ctrl+b`)
-- **Plugins** (via TPM): `tmux.nvim` (cross-pane nav/resize),
-  `tmux-resurrect`, `tmux-continuum`, `tmux-yank`
 - Seamless `Ctrl+h/j/k/l` navigation with Neovim via `tmux.nvim`
 - Pane resize with `Ctrl+Shift+Arrow` (also crosses Neovim boundary)
 - `prefix + C` for 60/40 Claude Code layout split
-- 50k scrollback, focus events, clipboard integration, auto-rename
 
 ## Neovim/LazyVim Configuration
 
@@ -18,14 +14,9 @@
 
 - **Tracked**: `init.lua`, `lua/config/*.lua`, `lua/plugins/*.lua`, `stylua.toml`
 - **Ignored**: `lazy-lock.json`, `.neoconf.json`, `lazyvim.json`, `LICENSE`,
-  `README.md`, `.gitignore` (auto-generated or starter boilerplate)
+  `README.md`, `.gitignore` (auto-generated or starter boilerplate);
+  the enabled LazyVim extras are in `lazyvim.json`, so they are machine state
 - **Launch**: `lvim` (`lvim <dir>` opens that directory as the project root)
-- **Extras enabled**: `lang.typescript`, `lang.json`, `lang.markdown`,
-  `lang.go`, `lang.python`, `lang.dotnet`, `lang.yaml`, `lang.helm`,
-  `lang.docker`, `formatting.prettier`, `linting.eslint`,
-  `ui.mini-animate`, `coding.mini-surround`, `coding.yanky`,
-  `editor.mini-files`, `editor.mini-move`, `editor.inc-rename`,
-  `ai.claudecode`
 - **Custom plugins**: `tmux.lua` (tmux.nvim), `snacks.lua` (picker nav fix),
   `claudecode.lua` (Claude Code integration),
   `powershell.lua` (PSES LSP + treesitter)
@@ -149,21 +140,12 @@ VS Code-flavored conveniences on top):
 
 ## VS Code Settings
 
-`Library/Application Support/Code/User/settings.json`:
-
-- Font: CaskaydiaCove Nerd Font
-- Format on save/paste/type enabled
-- GPG commit signing
-- Language-specific tab sizes (2 spaces for most, 4 for Python)
-- AWS CloudFormation YAML schema support
-- Rulers at 80, 100, 114, 116, 120
+`Library/Application Support/Code/User/settings.json` is tracked;
+the other editors' configs mirror it where they can.
 
 `.vscode/extensions.json`:
 
-- Recommendations for the 12 extensions relevant to this dotfiles repo
-  (PowerShell, YAML, Markdown, Prettier, EditorConfig, spell checker,
-  GitLens, Git Graph, gitignore syntax, error lens, indent rainbow,
-  Claude Code)
+- Recommendations for the extensions relevant to this dotfiles repo
 - The shell-level `code` function reads this file, disables
   non-recommended extensions automatically, and warns if a recommended
   extension has been manually disabled in VS Code workspace storage
