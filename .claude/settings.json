@@ -65,7 +65,8 @@
     "dep-hygiene@ryanspletzer": true,
     "bash-language-server@claude-code-lsps": true,
     "typescript-language-server@claude-code-lsps": true,
-    "security-hygiene@ryanspletzer": true
+    "security-hygiene@ryanspletzer": true,
+    "vscode-langservers@claude-code-lsps": true
   },
   "extraKnownMarketplaces": {
     "ryanspletzer": {
@@ -89,6 +90,13 @@
   "tui": "fullscreen",
   "theme": "dark",
   "autoMode": {
+    "soft_deny": [
+      "$defaults",
+      "Bash(git push --force*) — a force push in any repo, including `-f` and `--force-with-lease`",
+      "Bypassing commit signing or git hooks: `--no-verify`, `--no-gpg-sign`, `-c commit.gpgsign=false`, or disabling hooks another way",
+      "Merging a pull request, or pushing directly to a repo's default branch",
+      "Bash(rm -rf ~/.config/*) — irreversible dotfile deletion outside a session-created path"
+    ],
     "environment": [
       "### Org-wide",
       "**Organization**: None — personal account (github.com/ryanspletzer); no org affiliation found in evidence",
@@ -114,13 +122,6 @@
       "**Trusted repos**: `~` (`ryanspletzer/macos-dotfiles`) and any clone whose origin owner is `ryanspletzer`, each with its origin remote — since a repo may be public, only that repo's own work is OK to push there; content brought in from outside it is not its own work, whoever directed that",
       "**Org-specific CLIs**: None configured — tools in routine use: gh, markdownlint-cli2, actionlint, prek, brew, oh-my-posh, syncremote (fork sync helper), tmutil, pyenv, uv, pwsh",
       "routine under ~/ prefix: file edits, dotfile syncing across bash/zsh/fish/pwsh, and .gitignore-scoped selective tracking are routine in the home-folder repo"
-    ],
-    "soft_deny": [
-      "$defaults",
-      "Bash(git push --force*) — a force push in any repo, including `-f` and `--force-with-lease`",
-      "Bypassing commit signing or git hooks: `--no-verify`, `--no-gpg-sign`, `-c commit.gpgsign=false`, or disabling hooks another way",
-      "Merging a pull request, or pushing directly to a repo's default branch",
-      "Bash(rm -rf ~/.config/*) — irreversible dotfile deletion outside a session-created path"
     ]
   }
 }
