@@ -11,6 +11,7 @@
   "plugins": [
     "accesslint@accesslint",
     "agents-development-architecture@buildwithclaude",
+    "bash-language-server@claude-code-lsps",
     "commands-code-analysis-testing@buildwithclaude",
     "compound-engineering@every-marketplace",
     "context7@claude-plugins-official",
@@ -30,10 +31,12 @@
     "pr-flow@ryanspletzer",
     "rust-analyzer-lsp@claude-plugins-official",
     "security-guidance@claude-plugins-official",
+    "security-hygiene@ryanspletzer",
     "serena@claude-plugins-official",
     "superpowers@superpowers-marketplace",
     "swift-lsp@claude-plugins-official",
     "ty@claude-code-lsps",
+    "typescript-language-server@claude-code-lsps",
     "typescript-lsp@claude-plugins-official"
   ]
 }

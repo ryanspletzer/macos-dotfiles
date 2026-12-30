@@ -62,6 +62,7 @@ and Google Antigravity CLI (`agy`).
   (`pr-flow` with `open-pr` and `merge`,
   `house-baseline` with `house-rules`, `repo-baseline`, and `code-baseline`,
   `dep-hygiene` with the cool-down, pin, lock, and Dependabot skills,
+  `security-hygiene` with the code scanning alert check,
   and `powershell-style`),
   so cloud sessions and the other CLIs can install them too.
   Claude Code and Copilot CLI enable them in their tracked settings;
