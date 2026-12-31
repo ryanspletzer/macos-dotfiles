@@ -67,7 +67,8 @@
     "bash-language-server@claude-code-lsps": true,
     "typescript-language-server@claude-code-lsps": true,
     "security-hygiene@ryanspletzer": true,
-    "vscode-langservers@claude-code-lsps": true
+    "vscode-langservers@claude-code-lsps": true,
+    "claude-security@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "ryanspletzer": {
