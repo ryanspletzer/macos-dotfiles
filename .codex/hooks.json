@@ -23,6 +23,22 @@
           {
             "type": "command",
             "command": "python3 ~/.agents/hooks/check-uv-cooldown.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.agents/hooks/check-python-script.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.agents/hooks/check-git-bypass.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.agents/hooks/check-git-staging.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.agents/hooks/check-psresourceget.py"
           }
         ]
       }
