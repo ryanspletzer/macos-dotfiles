@@ -13,7 +13,7 @@
 
 PYTEST = uv run --no-project --exclude-newer "3 days" --with pytest pytest
 # Pinned so a new ruff release cannot change findings or formatting unasked.
-RUFF = uvx --exclude-newer "3 days" ruff@0.17.6
+RUFF = uvx --exclude-newer "3 days" ruff@0.17.8
 RUFF_CONFIG = --config .checks/ruff.toml
 # Pinned for the same reason. Config is .github/zizmor.yml and .typos.toml.
 ZIZMOR = uvx --exclude-newer "3 days" zizmor@1.33.1
