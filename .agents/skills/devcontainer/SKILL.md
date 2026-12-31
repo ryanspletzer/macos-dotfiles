@@ -2,9 +2,10 @@
 name: devcontainer
 description: >-
   Run Claude Code for a repo inside an isolated container (egress firewall,
-  no host credentials), and add a committed devcontainer config to a repo.
-  Use when asked to sandbox or containerize agent work, add a .devcontainer,
-  or change the base image or its firewall.
+  no host credentials). Use when asked to sandbox or containerize agent work,
+  to start, rebuild, or remove a repo's container, or to change the base image
+  or its firewall. Adding a committed .devcontainer config to a repo is the
+  repo-baseline skill's job.
 ---
 
 # Devcontainer
@@ -19,14 +20,14 @@ no signing key, SSH key, or GitHub token enters the container.
 | ----- | ----- |
 | Base image (Dockerfile, firewall, allowlist) | `~/git/claude-devcontainer`; its `README.md` lists the limits |
 | Launcher | `scripts/claude-box` |
-| Config template | `assets/devcontainer.json` |
-| Scaffold for a committed config | `scripts/scaffold_devcontainer.py` |
+| Fallback config, for a repo that commits none | `assets/devcontainer.json` |
+| Scaffold for a committed config | The `repo-baseline` skill of the `house-baseline` plugin |
 
 ## Which repos get what
 
 | Repo | Gets |
 | ---- | ---- |
-| Most repos, and every fork or clone of another owner's repo | Nothing committed; `claude-box` uses the template |
+| Most repos, and every fork or clone of another owner's repo | Nothing committed; `claude-box` uses the fallback |
 | A repo Ryan owns with a real toolchain to pin | A committed `.devcontainer/devcontainer.json` from the scaffold |
 | `~` and `dev-machine-setup` | No container; they configure the host, so use the native `/sandbox` |
 
@@ -42,7 +43,7 @@ From anywhere inside the repo (Ryan's shells alias the launcher as `claude-box`)
 ~/.agents/skills/devcontainer/scripts/claude-box down       # remove the container
 ```
 
-The launcher takes the repo's own config, or the template when there is none,
+The launcher takes the repo's own config, or the fallback config when there is none,
 and merges a personal layer on top without writing to the repo:
 `~/.agents` (instructions, hooks, skills), the plugin skills, and the derived Claude settings, all read-only,
 one shared sign-in volume, and read-only `.git/hooks` and `.git/config`.
@@ -67,23 +68,14 @@ with no marketplace, no network, and no plugin cache to write.
 
 ## Adding a committed config
 
-The scaffold is deterministic and dry-run by default.
-Run it, read the plan, then re-run with `--apply`:
+The scaffold is in the `repo-baseline` skill of the `house-baseline` plugin,
+with the template it writes from and the rules a committed config must keep;
+see the Devcontainer section of that skill's standard files.
+Load that skill and run its script rather than writing the file by hand.
 
-```bash
-uv run --script ~/.agents/skills/devcontainer/scripts/scaffold_devcontainer.py --path <repo>
-```
-
-It never overwrites an existing devcontainer config.
-Commit the result in its own pull request.
-
-A committed config must keep these, or the isolation is gone:
-
-- `remoteUser` is `node`, and no feature grants passwordless `sudo` (`common-utils` does).
-- `runArgs` adds only `NET_ADMIN` and `NET_RAW`.
-- `postStartCommand` runs `sudo /usr/local/bin/init-firewall.sh`, with `waitFor` set to it.
-
-To allow extra domains for one repo, bind-mount a read-only `*.txt` file into `/etc/claude-firewall/`.
+`assets/devcontainer.json` here is a copy of that template, kept as the launcher's fallback,
+so a repo runs in the same container with a committed config or without one.
+Change the template in the plugin, then copy it here; a check fails when the two differ.
 
 ## Changing the image
 
