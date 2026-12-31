@@ -125,5 +125,6 @@
       "**Org-specific CLIs**: None configured — tools in routine use: gh, markdownlint-cli2, actionlint, prek, brew, oh-my-posh, syncremote (fork sync helper), tmutil, pyenv, uv, pwsh",
       "routine under ~/ prefix: file edits, dotfile syncing across bash/zsh/fish/pwsh, and .gitignore-scoped selective tracking are routine in the home-folder repo"
     ]
-  }
+  },
+  "skipWorkflowUsageWarning": true
 }
