@@ -90,6 +90,7 @@
   },
   "syntaxHighlightingDisabled": false,
   "tui": "fullscreen",
+  "skipWorkflowUsageWarning": true,
   "theme": "dark",
   "autoMode": {
     "soft_deny": [
@@ -126,5 +127,5 @@
       "routine under ~/ prefix: file edits, dotfile syncing across bash/zsh/fish/pwsh, and .gitignore-scoped selective tracking are routine in the home-folder repo"
     ]
   },
-  "skipWorkflowUsageWarning": true
+  "agentPushNotifEnabled": true
 }
